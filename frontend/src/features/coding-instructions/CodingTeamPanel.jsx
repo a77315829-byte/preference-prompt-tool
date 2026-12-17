@@ -2,25 +2,26 @@ import { useEffect, useRef, useState } from 'react';
 import TeamInvitation from '../../shared/components/TeamInvitation';
 import { fetchMyTeams, fetchTeam, parseTeamInvite } from '../../shared/teams';
 import { CODING_CHOICES } from './codingOptions';
+import { TEAM_RULE_EXAMPLES } from './teamRuleChecks';
 import { codingWork, differentPreferences } from './workflowApi';
 
-export default function CodingTeamPanel({ profile, user, onLogin, initialCode = '', onApply, onReset, onStart }) {
+export default function CodingTeamPanel({ profile, user, onLogin, initialCode = '', initialTeam = null, onApply, onReset, onStart, onOpenTeam, onJoined, onTeamChange }) {
   const [code, setCode] = useState(initialCode);
   const [teams, setTeams] = useState([]);
-  const [team, setTeam] = useState(null);
+  const [team, setTeam] = useState(initialTeam);
   const [name, setName] = useState('');
-  const [rules, setRules] = useState('');
-  const [teamPreferences, setTeamPreferences] = useState({});
+  const [rules, setRules] = useState((initialTeam?.rules || []).join('\n'));
+  const [teamPreferences, setTeamPreferences] = useState(initialTeam?.profile?.preferences || {});
   const [choices, setChoices] = useState({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const request = useRef(0);
   const adopt = next => {
     setTeam(next); setChoices({}); setRules((next.rules || []).join('\n'));
-    setTeamPreferences(next.profile?.preferences || {}); onReset?.();
+    setTeamPreferences(next.profile?.preferences || {}); onReset?.(); onTeamChange?.(next);
   };
   const refresh = () => fetchMyTeams().then(rows => setTeams(rows.filter(row => row.domain_key === 'coding_profile')));
-  useEffect(() => { if (user) refresh().catch(e => setError(e.message)); }, [user?.id]);
+  useEffect(() => { if (user && !initialTeam) refresh().catch(e => setError(e.message)); }, [user?.id, initialTeam]);
   useEffect(() => () => { request.current += 1; }, []);
   const act = async work => {
     const token = ++request.current; setBusy(true); setError('');
@@ -41,7 +42,9 @@ export default function CodingTeamPanel({ profile, user, onLogin, initialCode = 
   });
   const join = () => act(async () => {
     const next = (await codingWork(`teams/${encodeURIComponent(team.code)}/join`, {})).team;
-    await refresh(); return next;
+    if (onJoined) onJoined(next);
+    else await refresh();
+    return next;
   });
   const update = () => act(async () => (await codingWork(`teams/${encodeURIComponent(team.code)}/update`, {
     revision: team.revision, profile: { ...team.profile, preferences: teamPreferences }, rules: ruleLines(),
@@ -52,7 +55,7 @@ export default function CodingTeamPanel({ profile, user, onLogin, initialCode = 
     <h4>개인·팀 기준 연결</h4>
     <p>팀장이 정한 기본 설정과 내 선호를 비교합니다. 필수 규칙은 조합에 유지하며, 개인의 비교 기록과 추가 메모는 팀에 공개하지 않습니다.</p>
     {!user && <button type="button" className="coding-secondary-button" onClick={onLogin}>로그인하고 팀 기준 사용</button>}
-    {user && <>
+    {user && !initialTeam && <>
       <label>참여한 새 코딩 팀<select value={team?.code || ''} disabled={busy} onChange={e => { if (e.target.value) open(e.target.value); }}>
         <option value="">팀 선택</option>{teams.map(t => <option key={t.code} value={t.code}>{t.name}</option>)}
       </select></label>
@@ -62,6 +65,7 @@ export default function CodingTeamPanel({ profile, user, onLogin, initialCode = 
         <p>개발 환경과 네 항목만 공유합니다. 자동 투표 결과가 아니라 팀장이 제안한 기본값이며 팀원과 검토해 주세요.</p>
         <label>팀 이름<input value={name} maxLength={60} onChange={e => setName(e.target.value)} /></label>
         <label>팀 필수 규칙 (한 줄에 하나, 최대 12개)<textarea value={rules} rows={4} maxLength={4800} onChange={e => setRules(e.target.value)} placeholder="예: 기존 공개 API의 요청·응답 형식을 유지한다." /></label>
+        <p className="ws-help">자동 검사 문구 예시 · {TEAM_RULE_EXAMPLES.join(' · ')}</p>
         <button type="button" className="coding-primary-button" disabled={busy || !name.trim()} onClick={create}>팀 기준 만들기</button>
       </details>}
     </>}
@@ -71,9 +75,10 @@ export default function CodingTeamPanel({ profile, user, onLogin, initialCode = 
         <p>참여 전에는 팀 지침을 공개하지 않습니다. 참여해도 내 선호는 자동으로 공유되지 않아요.</p>
         <button type="button" className="coding-primary-button" disabled={busy || !team.invite_open} onClick={user ? join : onLogin}>{user ? '초대로 팀 참여' : '로그인하고 참여'}</button>
       </> : <>
+        {onOpenTeam && <button type="button" className="coding-primary-button" onClick={() => onOpenTeam(team)}>팀 공간 열기</button>}
         <p>{team.profile.language} · {team.profile.framework || '프레임워크 없음'} · 팀 기준 {team.revision}판</p>
         <p>팀원 {team.members.length}명 · 팀장이 설정한 기본값</p>
-        <TeamInvitation key={team.code} team={team} onChange={adopt} />
+        {!initialTeam && <TeamInvitation key={team.code} team={team} onChange={adopt} />}
         {team.rules.length > 0 ? <ul>{team.rules.map((rule, i) => <li key={i}>{rule}</li>)}</ul> : <p className="ws-help">아직 정한 필수 규칙이 없습니다.</p>}
         <p className="ws-help">규칙을 지침에 포함해도 준수를 보장하지는 않습니다. 실제 검사·리뷰로 확인하세요.</p>
         {team.can_manage && <details><summary>팀 기본값·필수 규칙 수정</summary>
@@ -82,6 +87,7 @@ export default function CodingTeamPanel({ profile, user, onLogin, initialCode = 
             {Object.entries(options.options).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select></label>)}
           <label>팀 필수 규칙<textarea value={rules} rows={4} maxLength={4800} onChange={e => setRules(e.target.value)} /></label>
+          <p className="ws-help">자동 검사 문구 예시 · {TEAM_RULE_EXAMPLES.join(' · ')}</p>
           <button type="button" className="coding-secondary-button" disabled={busy} onClick={update}>팀 기준 새 버전 저장</button>
         </details>}
         {profile && !matches && <p role="status">팀과 같은 언어·프레임워크로 개인 지침을 만든 뒤 비교해 주세요.</p>}

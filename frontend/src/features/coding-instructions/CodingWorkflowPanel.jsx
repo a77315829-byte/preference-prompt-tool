@@ -3,10 +3,11 @@ import AuthSection from '../../shared/auth/AuthSection';
 import CodingTeamPanel from './CodingTeamPanel';
 import CodingExportPanel from './CodingExportPanel';
 import CodingTrialPanel from './CodingTrialPanel';
+import TeamRuleReview from './TeamRuleReview';
 import { codingWork } from './workflowApi';
 import './codingWorkflow.css';
 
-export default function CodingWorkflowPanel({ draft, preference, user, signupOpen, onLogin, onOpenLibrary, initialTeamCode = '', task = '' }) {
+export default function CodingWorkflowPanel({ draft, preference, user, signupOpen, onLogin, onOpenLibrary, onOpenTeam, initialTeamCode = '', task = '' }) {
   const [tab, setTab] = useState('team');
   const [selected, setSelected] = useState(user ? null : draft);
   const [selection, setSelection] = useState(null);
@@ -37,11 +38,12 @@ export default function CodingWorkflowPanel({ draft, preference, user, signupOpe
     catch (e) { setError(e.message); }
     finally { setBusy(false); }
   };
-  return <section className="coding-workflow" aria-label="코딩 지침 적용과 실제 작업 비교">
-    <h3>만든 지침을 실제 작업에 연결하세요</h3>
-    <p>팀 기준 확인 → 사용할 지침 확인 → 도구 적용 → 작업 결과 기록의 순서로 이어집니다.</p>
+  return <details className="coding-extras" open={initialTeamCode ? true : undefined}>
+    <summary>팀 기준 비교 · 파일 내보내기</summary>
+    <section className="coding-workflow" aria-label="코딩 지침 적용과 실제 작업 비교">
     <div className="coding-work-tabs" role="group" aria-label="지침 적용 단계">
-      {[['team', '1. 팀 기준과 연결'], ['export', '2. 도구에 적용'], ['trial', '3. 작업 시간·기능 비교']].map(([key, label]) =>
+      {[['team', '1. 팀 기준과 연결'], ['export', '2. 도구에 적용'], ['trial', '3. 작업 시간·기능 비교'],
+        ...(selected?.team_context || tab === 'review' ? [['review', '팀 규칙 일치 확인']] : [])].map(([key, label]) =>
         <button type="button" key={key} className="coding-secondary-button" aria-pressed={tab === key} disabled={busy || (timerActive && key !== 'trial')} onClick={() => setTab(key)}>{label}</button>)}
     </div>
     {selected && <div className="coding-work-selected" role="status">
@@ -65,11 +67,14 @@ export default function CodingWorkflowPanel({ draft, preference, user, signupOpe
     </div>}
     <div hidden={tab !== 'team'}>
       {user && <CodingTeamPanel key={`${identityKey}-${user.id}`} profile={draft.profile} user={user} initialCode={initialTeamCode}
-        onApply={resolve} onReset={() => resolve(null).catch(() => {})} />}
+        onApply={resolve} onReset={() => resolve(null).catch(() => {})} onOpenTeam={onOpenTeam} />}
     </div>
     <div hidden={tab !== 'export'}><CodingExportPanel prompt={selected?.prompt || ''} /></div>
     <div hidden={tab !== 'trial'}>
       {user && <CodingTrialPanel key={user.id} source={source} selected={selected} user={user} task={task} onActiveChange={setTimerActive} />}
     </div>
-  </section>;
+    {selected?.team_context && <div hidden={tab !== 'review'}>
+      <TeamRuleReview key={selected.snapshot} context={selected.team_context} />
+    </div>}
+  </section></details>;
 }

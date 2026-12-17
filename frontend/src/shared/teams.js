@@ -1,5 +1,7 @@
 // 팀 모드 API (api_server.py 의 /api/teams, 서버 team.py). 원문은 보내지 않고 선택 기록만 더한다.
 
+import { teamCategory } from './domainLabels.js';
+
 async function call(path, options = {}) {
   const response = await fetch(`/api${path}`, {
     headers: { 'Content-Type': 'application/json' },
@@ -45,8 +47,9 @@ export const fetchMyTeams = () => call('/teams').then((body) => body.teams);
 export function groupByCategory(teams) {
   const groups = new Map();
   teams.forEach((t) => {
-    if (!groups.has(t.domain_key)) groups.set(t.domain_key, []);
-    groups.get(t.domain_key).push(t);
+    const key = teamCategory(t.domain_key);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(t);
   });
   return [...groups.entries()].map(([domainKey, items]) => ({ domainKey, items }));
 }

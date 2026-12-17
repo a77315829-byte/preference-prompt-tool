@@ -6,6 +6,9 @@ import PromptLanguageSwitch from './PromptLanguageSwitch';
 // 비교 결과 화면의 팀 칸과 팀 공통 지침 화면이 같이 쓴다.
 function TeamResult({ teamResult, valueLabel = (axis, value) => value }) {
   const [language, setLanguage] = useState(null);
+  const [target, setTarget] = useState(teamResult.domain_key);
+  const output = target === teamResult.domain_key ? teamResult : teamResult.alternate_summary || teamResult;
+  const wording = output.prompts?.[language] ? language : output.prompt_language;
   return (
     <div className="team-result">
       <p><strong>{teamResult.name || teamResult.code}</strong> · 팀원 {teamResult.members.length}명: {teamResult.members
@@ -28,13 +31,18 @@ function TeamResult({ teamResult, valueLabel = (axis, value) => value }) {
         ))}
       </ul>
       <p className="team-help">아래 지침을 복사하거나 도구별 파일로 받아 사용하세요. 합의가 필요한 항목은 팀원끼리 확인한 뒤 사용하세요.</p>
-      <PromptLanguageSwitch
-        languages={Object.keys(teamResult.prompts || {})}
-        value={teamResult.prompts?.[language] ? language : teamResult.prompt_language}
-        onChange={setLanguage}
-      />
-      <pre className="prompt-box"><code>{teamResult.prompts?.[language] || teamResult.prompt}</code></pre>
-      <ExportPanel exports={teamResult.exports_by_language?.[language] || teamResult.exports} />
+      {teamResult.alternate_summary && <>
+        <div className="language-switch" role="group" aria-label="요약 결과 언어">
+          {['summarization_ko', 'summarization'].map(key =>
+            <button type="button" key={key} aria-pressed={target === key} onClick={() => setTarget(key)}>
+              {key === 'summarization_ko' ? '한국어로 요약' : '영어로 요약'}
+            </button>)}
+        </div>
+        <p className="ws-help">프롬프트 문구 언어</p>
+      </>}
+      <PromptLanguageSwitch languages={Object.keys(output.prompts || {})} value={wording} onChange={setLanguage} />
+      <pre className="prompt-box"><code>{output.prompts?.[wording] || output.prompt}</code></pre>
+      <ExportPanel key={target + wording} exports={output.exports_by_language?.[wording] || output.exports} />
     </div>
   );
 }

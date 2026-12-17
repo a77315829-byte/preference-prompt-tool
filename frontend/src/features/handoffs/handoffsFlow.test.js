@@ -53,6 +53,8 @@ function handoffServer() {
 }
 
 async function openNew(ui) {
+  assert.equal(document.querySelector('[aria-label="팀 업무 정리 선택"]'), null);
+  await ui.act(async () => document.querySelector('.category-lab-toggle button').click());
   await ui.act(async () => document.querySelector('[aria-label="팀 업무 정리 선택"]').click());
   assert.ok(document.querySelector('.selection-button').textContent.includes('작업 인수인계 시작하기'));
   await ui.act(async () => document.querySelector('.selection-button').click());
@@ -146,6 +148,7 @@ test('보관함에서 선택한 지침과 개발 요청을 초안으로 가져�
     await ui.click('내 선호 보관함'); await ui.click('새 작업에 사용');
     await ui.fill('#preference-task', '토큰 갱신 API 구현');
     ui.dom.window.confirm = () => true;
+    await ui.act(async () => document.querySelector('.handoff-from-preference summary').click());
     await ui.click('이 지침으로 작업 넘기기');
     assert.equal(document.querySelector('#handoff-prompt').value, initialBody.prompt);
     assert.equal(document.querySelector('#handoff-purpose').value, '토큰 갱신 API 구현');

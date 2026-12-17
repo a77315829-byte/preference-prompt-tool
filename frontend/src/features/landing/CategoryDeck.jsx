@@ -17,6 +17,8 @@ export default function CategoryDeck({ options, selectedCategory, onSelect, onCo
     let locked = false;
     let reset;
     const handleWheel = (event) => {
+      const intro = element.closest('.narrative-intro-scene');
+      if (intro && intro.scrollHeight > intro.clientHeight + 1 && Math.abs(event.deltaY) > Math.abs(event.deltaX)) return;
       event.preventDefault();
       event.stopPropagation();
       clearTimeout(reset);

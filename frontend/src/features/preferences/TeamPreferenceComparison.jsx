@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { axisValueLabel } from '../../shared/domainLabels';
+import { axisValueLabel, teamCategory } from '../../shared/domainLabels';
 import { fetchMyTeams, parseTeamInvite, readRecentTeams } from '../../shared/teams';
 import { comparePreferenceTeam } from './preferencesApi';
 import { promptChanges } from './comparisonText';
@@ -19,7 +19,7 @@ function TeamPreferenceComparison({ item, disabled, onChange }) {
     const recent = readRecentTeams();
     const adopt = (mine) => {
       if (cancelled) return;
-      const unique = new Map([...recent, ...mine].filter((t) => t.domain_key === item.domain_key).map((t) => [t.code, t]));
+      const unique = new Map([...recent, ...mine].filter((t) => teamCategory(t.domain_key) === teamCategory(item.domain_key)).map((t) => [t.code, t]));
       setTeams([...unique.values()]);
     };
     fetchMyTeams().then(adopt).catch(() => adopt([]));

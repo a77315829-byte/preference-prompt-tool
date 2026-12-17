@@ -16,7 +16,10 @@ FILES=[
  ('실제 화면 시연 · 1분 19.4초','outputs/final-20261118/Revealed_demo_20261118.webm'),
  ('발표 대본·Q&A','docs/final/2026-11-18/presenter-notes.md'),
  ('직접 시연·실행·복구 안내','docs/verification/2026-11-17-readiness/DEMO.md'),
- ('최신 주간보고서 v0.11 · 11/20 발표 · 13쪽','output/pdf/Revealed_진행현황_주간보고서_v0.11.pdf'),
+ ('최신 주간보고서 v0.14 · 11/27 발표 · 8쪽','output/pdf/Revealed_진행현황_주간보고서_v0.14.pdf'),
+ ('전체 분석·설계서 보완 · 팀 회의록 UC-25와 WBS 연결','docs/system-design/team-minutes.md'),
+ ('11/20 주간 발표 대본 v0.11 · 본문과 예상 질문 · 4쪽','output/pdf/Revealed_주간보고_발표대본_v0.11.pdf'),
+ ('프로젝트 소개·최종 목표 v1.0 · 5쪽','output/pdf/Revealed_프로젝트소개_최종목표_v1.0.pdf'),
 ]
 
 def main():
@@ -28,7 +31,7 @@ def main():
   digest=hashlib.sha256(target.read_bytes()).hexdigest()
   assert digest==hashlib.sha256(source.read_bytes()).hexdigest()
   entries.append({'title':title,'source':rel,'file':source.name,'bytes':source.stat().st_size,'sha256':digest})
- manifest={'date':'2026-11-18','code_basis':'0bbff8021717e22e2e9a204d70e02e0948803b76',
+ manifest={'date':'2026-11-18','updated':'2026-11-26','code_basis':'0bbff8021717e22e2e9a204d70e02e0948803b76',
            'status':'준비본; 팀 리허설·공식 제출 요건 확인 필요','paid_model_api_calls':0,
            'presentation':{'page_id':'page_d4414f0a4c6081919fe25f6a2dde5a19','artifact_ref':'artifact_external_1c3c9020-a13a-49f5-be8b-38e187bf12fd','slides':16,'access':'사용자 Spaces; 팀 공유 권한 별도 확인'},
            'files':entries}

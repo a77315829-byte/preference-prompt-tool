@@ -1,5 +1,9 @@
 # WBS v3.4 · 2026-11-18
 
+> 2026.12.18 기준 [완료보고와 제출 자료](../../../outputs/Revealed_개별자료_20261218) · [전체 분석·설계서 v1.6](../../../outputs/Revealed_개별자료_20261218/03_계획과설계/Revealed_전체_분석설계서_v1.6.pdf) · [WBS v3.6](../../../outputs/Revealed_개별자료_20261218/03_계획과설계/다이어그램/WBS_v3.6_UC연결표.pdf). 아래는 작성 당시 기록입니다.
+
+**11/26 실적 갱신** · UC-25 회의록의 필수 문장 선택·조건 확인은 3.1, 원문 저장·재사용은 3.3, 팀원 공유·문단 링크는 3.4, 두 계정 동작·권한 확인은 4.2에 연결했다. 1.2·2.1~2.3·5.2에는 요구사항·설계·발표 변경을 반영했다. 기존 15주 일정 안에서 진행하며, 새 회의록의 인용 내용 대조(4.1)와 팀원 PC 시연(5.1)은 차주 작업이다. [상세 작업·UC 연결](../../system-design/team-minutes.md) · [이번 주 WBS·실적 PDF](../../../output/pdf/Revealed_진행현황_주간보고서_v0.14.pdf)
+
 [PDF — 3쪽](../../../output/pdf/Revealed_WBS_v3.4_보고서형.pdf) · [Excel — 3개 시트](../../../outputs/wbs-20261118/Revealed_WBS_v3.4_보고서형.xlsx) · [전체 분석·설계서 v1.3](../../system-design/README.md)
 
 기존 v3.3의 **5단계·16개 주요 작업, 작업명, 계획 시작·종료일, 선행 관계, UC 번호**를 유지했다. 11/17 검증과 11/18 문서 발행을 반영하여 상태·비고만 갱신했다. 계획보다 먼저 수행한 일을 실제 계획일 변경이나 공식 제출 완료로 바꾸지 않는다.
@@ -13,6 +17,6 @@ UC-02·03의 주 구현은 3.1, 관련 3.3은 구현·검증한 세션 정책이
 
 진행률은 완료 100%, 예정 0%만 표시하고 진행 중은 빈칸으로 둔다. Excel의 날짜·상태를 바꾸면 기간·진행률·간트차트가 계산된다. 날짜/상태 임시 변경→연동 확인→복원, 수식·기존 날짜 보존, 16개 상태 대조, 수식 오류 0개 및 세 시트 렌더를 확인했다.
 
-코드 근거: `0bbff8021717e22e2e9a204d70e02e0948803b76`. [최신 운영·시연 검증](../../verification/2026-11-17-readiness/README.md), [새 출력 비교](../../../benchmarks/weekly_validation_2026_11_17/README.md), [최종 자료 준비본](../../final/2026-11-18/README.md).
+코드 근거: `0bbff8021717e22e2e9a204d70e02e0948803b76`. [11월 운영·시연 검증](../../verification/2026-11-17-readiness/README.md), [새 출력 비교](../../../benchmarks/weekly_validation_2026_11_17/README.md), [최종 자료 준비본](../../final/2026-11-18/README.md).
 
 원자료 [wbs-v3.4.json](wbs-v3.4.json), 생성 코드 [build_data.py](build_data.py)·[build_pdf.py](build_pdf.py)·[build_xlsx.mjs](build_xlsx.mjs). 이전 PDF·Excel은 덮어쓰지 않았다. 생성에는 설치된 번들 ReportLab 및 Artifact Tool을 사용했고 의존성을 추가하지 않았다.

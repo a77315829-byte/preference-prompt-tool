@@ -1,0 +1,21 @@
+{
+  "generationDate": "2026-11-03",
+  "replayDate": "2026-12-03",
+  "model": "openai/gpt-4o-mini",
+  "newApiCalls": 0,
+  "ruleAndAiCodeIdentical": true,
+  "sources": [
+    {
+      "condition": "none",
+      "source": "data/personalized_prompt_comparison_outputs/faq_toggle__none__separated-theme-explicit__r0.md"
+    },
+    {
+      "condition": "rule_based",
+      "source": "data/personalized_prompt_comparison_outputs/faq_toggle__rule_based__separated-theme-explicit__r0.md"
+    },
+    {
+      "condition": "ai_improved",
+      "source": "data/personalized_prompt_comparison_outputs/faq_toggle__ai_improved__separated-theme-explicit__r0.md"
+    }
+  ]
+}

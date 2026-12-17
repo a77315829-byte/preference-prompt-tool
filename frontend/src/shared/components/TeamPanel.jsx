@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { fetchMe } from '../auth/authApi';
 import { createTeam, fetchTeam, joinTeam, parseTeamInvite, rememberTeam } from '../teams';
-import { categoryLabel } from '../domainLabels';
+import { teamCategory, teamCategoryLabel as categoryLabel } from '../domainLabels';
 import TeamResult from './TeamResult';
 import TeamInvitation from './TeamInvitation';
 
 // 팀 모드: 내 선택 기록을 팀에 더하고, 팀원 모두의 비교를 합친 팀 공통
 // 프롬프트를 본다 (서버 team.py). 원문은 보내지 않고 선택 기록만 더한다.
 // 팀 결과는 상단 "팀 프롬프트" 화면에서 비교 없이 다시 볼 수 있다.
-function TeamPanel({ sessionId, valueLabel = (axis, value) => value, initialCode = '', teamName = '', domainKey, onOpenTeam }) {
+function TeamPanel({ sessionId, valueLabel = (axis, value) => value, initialCode = '', teamName = '', domainKey, onOpenTeam, onRequestLogin }) {
   const [teamInfo, setTeamInfo] = useState(initialCode ? { code: initialCode, name: teamName || initialCode, domain_key: domainKey } : null);
   const [invite, setInvite] = useState('');
   const [newName, setNewName] = useState('');
@@ -43,9 +43,13 @@ function TeamPanel({ sessionId, valueLabel = (axis, value) => value, initialCode
 
   const join = () => run(async () => {
     const team = await joinTeam(teamInfo.code, sessionId, name.trim());
+    rememberTeam(team);
+    if (me && team.protected && team.is_member && onOpenTeam) {
+      onOpenTeam(team);
+      return;
+    }
     setTeamResult(team);
     setJoined(true);
-    rememberTeam(team);
   });
   const refresh = () => run(async () => {
     const team = await fetchTeam(teamInfo.code);
@@ -54,11 +58,12 @@ function TeamPanel({ sessionId, valueLabel = (axis, value) => value, initialCode
   });
   const findInvite = () => run(async () => {
     const team = await fetchTeam(parseTeamInvite(invite));
-    if (team.domain_key !== domainKey) throw new Error(`이 팀은 ${categoryLabel(team.domain_key)} 기준을 모으고 있어요. 같은 카테고리에서 비교한 뒤 합쳐 주세요.`);
+    if (teamCategory(team.domain_key) !== teamCategory(domainKey)) throw new Error(`이 팀의 기준은 ‘${categoryLabel(team.domain_key)}’입니다. 같은 카테고리에서 비교한 뒤 합쳐 주세요.`);
     setTeamInfo(team);
     rememberTeam(team);
   });
   const create = () => run(async () => {
+    if (!me) { onRequestLogin?.(); return; }
     const team = await createTeam(newName.trim(), domainKey);
     setTeamInfo(team);
     rememberTeam(team);
@@ -75,7 +80,10 @@ function TeamPanel({ sessionId, valueLabel = (axis, value) => value, initialCode
         <div className="ws-block">
           <div className="prompt-actions">
             <button className="prompt-reset-button" type="button" disabled={busy} aria-pressed={mode === 'join'} onClick={() => { setMode('join'); setError(''); }}>초대받은 팀 찾기</button>
-            <button className="prompt-reset-button" type="button" disabled={busy} aria-pressed={mode === 'create'} onClick={() => { setMode('create'); setError(''); }}>이 선호로 새 팀 만들기</button>
+            <button className="prompt-reset-button" type="button" disabled={busy || !authReady} aria-pressed={mode === 'create'} onClick={() => {
+              if (!me) { onRequestLogin?.(); return; }
+              setMode('create'); setError('');
+            }}>{me ? '이 선호로 새 팀 만들기' : '로그인하고 새 팀 만들기'}</button>
           </div>
           {mode === 'join' ? (
             <div className="team-form">

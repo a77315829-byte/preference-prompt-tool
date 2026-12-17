@@ -1,0 +1,32 @@
+{
+  "common": {
+    "macro_coverage": 0.4762896825396825,
+    "hits": 42,
+    "facts": 99,
+    "rouge_l": 0.2041184497970914,
+    "macro_without_audited_qualifiers": 0.49295634920634923,
+    "summaries_flagged": 0,
+    "judge1_macro": 0.47003968253968254,
+    "judge2_macro": 0.48253968253968255
+  },
+  "own": {
+    "macro_coverage": 0.40287698412698414,
+    "hits": 36,
+    "facts": 99,
+    "rouge_l": 0.18221419505552255,
+    "macro_without_audited_qualifiers": 0.42023809523809524,
+    "summaries_flagged": 0,
+    "judge1_macro": 0.40287698412698414,
+    "judge2_macro": 0.40287698412698414
+  },
+  "other": {
+    "macro_coverage": 0.4236111111111111,
+    "hits": 39,
+    "facts": 99,
+    "rouge_l": 0.18294298050159485,
+    "macro_without_audited_qualifiers": 0.4513888888888889,
+    "summaries_flagged": 0,
+    "judge1_macro": 0.4236111111111111,
+    "judge2_macro": 0.4236111111111111
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-10",
+  "generation": "ChatGPT subagents",
+  "provider_api_verified": false,
+  "model_identity": "not independently measured",
+  "provider_usage_or_billing": "unavailable; no project API call in this experiment",
+  "profile": {
+    "code_structure": "separated",
+    "style_management": "theme",
+    "type_detail": "explicit"
+  },
+  "conditions": {
+    "baseline": "Same functionality request; no personal style instruction in task prompt",
+    "personalized": "Same functionality; role-separated files, theme values, explicit types; functionality first, accessibility, no extra features, complete code"
+  },
+  "limitations": [
+    "Agents inherited project conversation context; baseline is not a blinded control",
+    "Personal instructions summarize project preferences, not an exact exported final prompt",
+    "Two tasks, one output per condition; no statistical or human evaluation",
+    "FAQ baseline adds an introductory badge and sentence; visual content is not perfectly controlled",
+    "Passing tests establish only covered scenarios, not complete functional equivalence",
+    "No model training, GEPA optimization, or successful local API integration is demonstrated"
+  ]
+}

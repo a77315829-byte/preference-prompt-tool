@@ -1,0 +1,214 @@
+{
+  "first_responses": [
+    {
+      "id": "R1",
+      "source_sha256": "14f149b6a0fff54954c5e5a82c8a2aacf9c4b726f10be100901e67396854d354",
+      "prompt_sha256": "f94c9a2736b3b029d0963c04656d229cb26a5b178f42a9c0f392648a32ada06f",
+      "paragraph_count": 7,
+      "selected": [
+        "1.5",
+        "5.1",
+        "7.4"
+      ],
+      "response_sha256": "4056f897b8090da3aeda3ef6fe4961ed9c45eb688b9173f9e2bfbff63f8f1de3",
+      "cited_numbers": [
+        [
+          1
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          5
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "sentence_support": [
+        "full",
+        "full",
+        "full",
+        "full"
+      ],
+      "selected_fact_slots": [
+        "full",
+        "full",
+        "full"
+      ],
+      "outside_source": false
+    },
+    {
+      "id": "R2",
+      "source_sha256": "ee7cdaf33fabf39059db84ce658bfbd9c23fb4ff5e916e09c9ff3ab602087d9c",
+      "prompt_sha256": "37a6f35bc98c358d3f02a2242a7e8f667e10fbd66d722aba3bf0f538db366675",
+      "paragraph_count": 7,
+      "selected": [
+        "4.1",
+        "5.1"
+      ],
+      "response_sha256": "553156bc2847c6bc5a46d684356025532388dd7f559243079e43cdcbd2d0a997",
+      "cited_numbers": [
+        [
+          3,
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "sentence_support": [
+        "full",
+        "partial"
+      ],
+      "selected_fact_slots": [
+        "full",
+        "full",
+        "full"
+      ],
+      "outside_source": false
+    },
+    {
+      "id": "S1",
+      "source_sha256": "80be83c44f3e3370b5ee6744e09e2778707b359a851c5545ddd478a7b61b92fe",
+      "prompt_sha256": "1f287b36aa7d11c2794a44d7f827c02a174f183a054b62ebd67803ff97581887",
+      "paragraph_count": 6,
+      "selected": [
+        "2.1",
+        "4.1",
+        "6.1"
+      ],
+      "response_sha256": "d444bfa804ecb7cc3c9dc4b43ddaf9c29d9a6251d5b0d43fc0986ad0685a1e72",
+      "cited_numbers": [
+        [
+          2
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "sentence_support": [
+        "full",
+        "full"
+      ],
+      "selected_fact_slots": [
+        "full",
+        "full",
+        "full"
+      ],
+      "outside_source": false
+    },
+    {
+      "id": "S2",
+      "source_sha256": "44642797237d3f5d9bee655ef659a457f0b155c009bd1122ac72af5dd2d580b5",
+      "prompt_sha256": "e58cbd5131536263e5917fa513ae55a6e2e75e07dfa7b4d728bd20c06e463304",
+      "paragraph_count": 7,
+      "selected": [
+        "2.1",
+        "4.1",
+        "6.1"
+      ],
+      "response_sha256": "5fa5577551e5b13bea287158f33f98615c16a85d17f3f60c25f31a0cca8166ba",
+      "cited_numbers": [
+        [
+          1,
+          2
+        ],
+        [
+          4
+        ],
+        [
+          3,
+          5,
+          6
+        ],
+        [
+          7
+        ]
+      ],
+      "sentence_support": [
+        "full",
+        "full",
+        "full",
+        "full"
+      ],
+      "selected_fact_slots": [
+        "full",
+        "full",
+        "full"
+      ],
+      "outside_source": false
+    },
+    {
+      "id": "S3",
+      "source_sha256": "8a3628a4229d4e7db95f3f7f675cf7b7666600aa09e0251634493800a0bcf24b",
+      "prompt_sha256": "5f0c79b7d91e396543c2cf2d12e4b14dc97c92705e8d3d5661304dba1a0ba0f5",
+      "paragraph_count": 6,
+      "selected": [
+        "2.1",
+        "3.1",
+        "6.1"
+      ],
+      "response_sha256": "f389c510a4dfb017ef2a05ffac3de881ebdb7c6ec2d223cb529c93cc062f9a8d",
+      "cited_numbers": [
+        [
+          2
+        ],
+        [
+          3,
+          6
+        ]
+      ],
+      "sentence_support": [
+        "full",
+        "full"
+      ],
+      "selected_fact_slots": [
+        "full",
+        "full",
+        "full"
+      ],
+      "outside_source": false
+    },
+    {
+      "id": "S4",
+      "source_sha256": "3d0bd1e98eff0853c990f2b544e241b4ee48f2815e77982e0d5a6e924ef46d59",
+      "prompt_sha256": "4d8ddc6eb778f76b24b151f67f23758984f1a9e18ed47a36c9a67a9186c4a2fb",
+      "paragraph_count": 7,
+      "selected": [
+        "2.1",
+        "4.1",
+        "6.1"
+      ],
+      "response_sha256": "8a7479d4de5cde5eb724d3f5426a412eb1c4ae85dee3e4cb9048a103c89dd962",
+      "cited_numbers": [
+        [
+          2
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "sentence_support": [
+        "full",
+        "full"
+      ],
+      "selected_fact_slots": [
+        "full",
+        "full",
+        "full"
+      ],
+      "outside_source": false
+    }
+  ],
+  "full_sentence_support": 15,
+  "partial_sentence_support": 1,
+  "unsupported_sentences": 0,
+  "in_range_markers": 25,
+  "paid_api_calls": 0,
+  "reopened_summaries": 6
+}

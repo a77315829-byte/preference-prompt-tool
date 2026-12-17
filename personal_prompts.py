@@ -7,6 +7,7 @@ import json
 import uuid
 
 from coding_instructions import build_coding_instructions
+from summary_contracts_v2 import saved_summary_settings
 
 SUPPORTED_DOMAINS = frozenset({"coding", "summarization", "summarization_ko"})
 MAX_PROMPTS = 100
@@ -77,6 +78,7 @@ class PersonalPromptStore:
         if row is None:
             raise LookupError("보관한 프롬프트를 찾을 수 없습니다.")
         item = dict(row)
+        item["summary_settings"] = saved_summary_settings(item["domain_key"], item["prompt"])
         coding = json.loads(item.pop("coding_profile_json") or "null")
         item["coding_profile"] = coding["profile"] if coding else None
         item["coding_optimization"] = coding.get("optimization") if coding else None

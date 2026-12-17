@@ -1,0 +1,38 @@
+.team-minutes { min-width: 0; border-block-start: 1px solid #cbd5e1; margin-top: 1rem; padding-block: 1rem; overflow-wrap: anywhere; }
+.team-minutes :is(h3,h4,h5,legend) { color: #172554; font-weight: 700; }
+.team-minutes :is(h4,h5) { margin: .25rem 0; font-size: 1.05rem; }
+.minute-form, .minute-reader, .minute-nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; margin-block: .8rem; min-width: 0; }
+.team-minutes label { display: grid; gap: .35rem; font-weight: 600; }
+.team-minutes :is(textarea, select, input:not([type="checkbox"])) { min-width: 0; width: 100%; box-sizing: border-box; padding: .7rem; border: 1px solid #94a3b8; border-radius: .5rem; background: white; color: #172033; font: inherit; }
+.minute-settings { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: .7rem; }
+.minute-reader :is(fieldset, details) { min-width: 0; border: 1px solid #cbd5e1; border-radius: .5rem; padding: .65rem; }
+.minute-reader fieldset details + details { margin-top: .5rem; }
+.minute-reader summary { cursor: pointer; overflow-wrap: anywhere; }
+.team-minutes .minute-pin { display: flex; align-items: baseline; gap: .6rem; margin-block: .4rem; font-weight: 400; }
+.minute-text, .minute-evidence { white-space: pre-wrap; overflow-wrap: anywhere; }
+.minute-full-source summary { color: #173b84; font-weight: 750; }
+.minute-full-source pre { margin-block: .75rem .25rem; font: inherit; line-height: 1.7; }
+.minute-evidence, .minute-full-source { scroll-margin-top: 6rem; }
+.minute-evidence, .minute-preview { background: #eff6ff; padding: .8rem; border-radius: .5rem; }
+.minute-evidence blockquote { margin: .7rem 0; }
+.minute-reference, .minute-row { cursor: pointer; color: #173b84; background: white; border: 1px solid #b3c7ea; border-radius: .4rem; padding: .2rem .4rem; font: inherit; }
+.minute-row { display: block; text-align: start; padding: .6rem; overflow-wrap: anywhere; }
+.minute-invalid { color: #943315; }
+.team-minutes :focus-visible { outline: 3px solid #285da8; outline-offset: 2px; }
+
+.meeting-digest { padding:clamp(1rem,2.4vw,1.7rem); border-radius:16px; border:1px solid var(--cp-line); background:var(--cp-surface); color:var(--cp-ink); }
+.meeting-digest p { line-height:1.65; margin:.6rem 0; }
+.meeting-digest section { margin-top:1.35rem; }
+.meeting-digest section h5 { font-size:1rem; color:var(--cp-ink); }
+.meeting-digest ul { margin:.5rem 0; padding-left:1.3rem; }
+.meeting-digest li { line-height:1.85; margin-bottom:.5rem; }
+.minute-reader .meeting-cite { padding:0; border:0; background:transparent; font:inherit; cursor:pointer; text-align:inherit; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+.minute-reader .meeting-cite, .minute-reader .source-link { color:#4738a6; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.19em; }
+.minute-reader .meeting-cite:hover, .minute-reader .source-link:hover, .minute-reader .meeting-cite[aria-current] { background:#ede9ff; color:#312177; }
+.cited-line { background:#ffedac; color:#29203c; outline:2px solid #ebc762; border-radius:3px; scroll-margin-block:8rem; }
+.cited-source { position:relative; }
+.cited-source .minute-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.cited-source .return-cite { position:sticky; top:5.6rem; float:right; background:white; z-index:2; }
+.manual-minutes > summary { color:var(--cp-accent); padding:.5rem; font-weight:650; }
+.manual-minutes[open] > :not(summary) { margin-top:.9rem; }
+.minute-import-link { display:inline-block; padding:.8rem 1rem; background:var(--cp-primary); color:white; text-decoration:none; border-radius:.65rem; margin:.6rem 0; }

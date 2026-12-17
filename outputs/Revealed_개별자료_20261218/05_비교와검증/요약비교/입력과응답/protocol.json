@@ -1,0 +1,30 @@
+{
+  "cases": [
+    {
+      "id": "A",
+      "title": "검색 기능 배포 점검",
+      "team_selected": [
+        4,
+        7,
+        8
+      ],
+      "source_sha256": "79fc53cc93803b625b9031156b5aca68aac432c225a7c8f76e3a83c3508e7cd5",
+      "general_sha256": "35121fca41e7220cbad1062740b8e6ba4b9a5867bf8a4ca1de488708656f138e",
+      "product_sha256": "1512d1978744b98f85f59bd406cc6d64deaff9c0c04d3caf985d682a12ef27e9"
+    },
+    {
+      "id": "B",
+      "title": "사용성 시험과 녹화 자료 관리",
+      "team_selected": [
+        6,
+        7,
+        9
+      ],
+      "source_sha256": "e0eaeeb72c3f66084eea2c23b109cdbe5e4eb9dd710f469b4c4aabb85878444d",
+      "general_sha256": "ab5ac290ada9b7b415e4b67e2df55edca835cc1fb4fefc20dd3388dcbc0970bb",
+      "product_sha256": "38c04bfad14d6ba5616df00047ebb52dc87551218bdaa179746f5a41fbb8835c"
+    }
+  ],
+  "date": "2026-12-14",
+  "method": "신규 합성 회의록. 조건별 첫 응답. 공통 문단 번호, 동일 원문 및 분량. 비교 기준은 선택 구절의 결정, 실행자와 기한, 예외 또는 중단 조건, 문단 근거의 실제 지지 여부와 원문 밖 주장. 전체 품질, 개인 선호 추정, 시간 절감은 평가하지 않음."
+}

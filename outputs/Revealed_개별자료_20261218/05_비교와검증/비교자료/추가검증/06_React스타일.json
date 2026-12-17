@@ -1,0 +1,109 @@
+{
+  "technical": {
+    "general": {
+      "answers": 8,
+      "delivery_ready": 8,
+      "compiler_pass": 8,
+      "clean_type_pass": 8,
+      "type_completed": 8,
+      "runtime_pass": 8,
+      "runtime_completed": 8,
+      "type_runtime_joint": 8,
+      "runtime_checks_passed": 56,
+      "runtime_checks_total": 56,
+      "unresolved_or_errors": []
+    },
+    "manual": {
+      "answers": 8,
+      "delivery_ready": 8,
+      "compiler_pass": 8,
+      "clean_type_pass": 8,
+      "type_completed": 8,
+      "runtime_pass": 8,
+      "runtime_completed": 8,
+      "type_runtime_joint": 8,
+      "runtime_checks_passed": 56,
+      "runtime_checks_total": 56,
+      "unresolved_or_errors": []
+    },
+    "product": {
+      "answers": 8,
+      "delivery_ready": 8,
+      "compiler_pass": 8,
+      "clean_type_pass": 8,
+      "type_completed": 8,
+      "runtime_pass": 8,
+      "runtime_completed": 8,
+      "type_runtime_joint": 8,
+      "runtime_checks_passed": 56,
+      "runtime_checks_total": 56,
+      "unresolved_or_errors": []
+    }
+  },
+  "style_by_reviewer": {
+    "a": {
+      "general": {
+        "answers": 8,
+        "dimensions": {
+          "code_structure": 2,
+          "style_management": 4,
+          "type_detail": 4
+        },
+        "all_three": 1,
+        "type_runtime_all_three_joint": 1
+      },
+      "manual": {
+        "answers": 8,
+        "dimensions": {
+          "code_structure": 8,
+          "style_management": 8,
+          "type_detail": 8
+        },
+        "all_three": 8,
+        "type_runtime_all_three_joint": 8
+      },
+      "product": {
+        "answers": 8,
+        "dimensions": {
+          "code_structure": 8,
+          "style_management": 8,
+          "type_detail": 8
+        },
+        "all_three": 8,
+        "type_runtime_all_three_joint": 8
+      }
+    },
+    "b": {
+      "general": {
+        "answers": 8,
+        "dimensions": {
+          "code_structure": 1,
+          "style_management": 4,
+          "type_detail": 4
+        },
+        "all_three": 1,
+        "type_runtime_all_three_joint": 1
+      },
+      "manual": {
+        "answers": 8,
+        "dimensions": {
+          "code_structure": 8,
+          "style_management": 8,
+          "type_detail": 8
+        },
+        "all_three": 8,
+        "type_runtime_all_three_joint": 8
+      },
+      "product": {
+        "answers": 8,
+        "dimensions": {
+          "code_structure": 8,
+          "style_management": 8,
+          "type_detail": 8
+        },
+        "all_three": 8,
+        "type_runtime_all_three_joint": 8
+      }
+    }
+  }
+}

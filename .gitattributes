@@ -21,3 +21,7 @@
 *.pdf binary
 *.xlsx binary
 *.webm binary
+# Preserve the course files exactly as listed in the submission index.
+/outputs/Revealed_개별자료_20261218/** -text
+*.pptx binary
+*.mp4 binary

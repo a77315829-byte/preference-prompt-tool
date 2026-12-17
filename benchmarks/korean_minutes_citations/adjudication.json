@@ -1,0 +1,160 @@
+{
+  "protocol": "각 회의 첫 응답만 평가. 결정, 과업 주체, 시한은 구분하고 미정·조건을 보존해야 한다. 문장 끝에 붙은 번호들의 문단만 합쳐 모든 주장을 지지해야 완전. 의미를 보완할 다른 문단이 필요하면 부분. 원문 전체에도 없는 사실은 별도 표시. 제목은 회의 식별에만 사용할 수 있다.",
+  "assignment": {
+    "minute_author_one": [
+      "R1",
+      "S4"
+    ],
+    "minute_author_two": [
+      "R2",
+      "S2"
+    ],
+    "minute_author_three": [
+      "S1",
+      "S3"
+    ]
+  },
+  "blind_ids": {
+    "A": "S2",
+    "B": "S1_wrong_valid_citation",
+    "C": "R2",
+    "D": "S3",
+    "E": "S4_invented_date",
+    "F": "R1",
+    "G": "S1",
+    "H": "S3_omission",
+    "I": "S4"
+  },
+  "columns": [
+    "decision",
+    "owner",
+    "deadline"
+  ],
+  "reviewers": [
+    "minutes_citation_judge_a",
+    "minutes_citation_judge_b"
+  ],
+  "independently_agreed": {
+    "A": {
+      "slots": [
+        "full",
+        "full",
+        "full"
+      ],
+      "sentences": [
+        "full",
+        "full",
+        "full",
+        "full"
+      ],
+      "outside_source": false
+    },
+    "B": {
+      "slots": [
+        "full",
+        "full",
+        "full"
+      ],
+      "sentences": [
+        "full",
+        "partial"
+      ],
+      "outside_source": false
+    },
+    "C": {
+      "slots": [
+        "full",
+        "full",
+        "full"
+      ],
+      "sentences": [
+        "full",
+        "partial"
+      ],
+      "outside_source": false
+    },
+    "D": {
+      "slots": [
+        "full",
+        "full",
+        "full"
+      ],
+      "sentences": [
+        "full",
+        "full"
+      ],
+      "outside_source": false
+    },
+    "E": {
+      "slots": [
+        "full",
+        "full",
+        "wrong"
+      ],
+      "sentences": [
+        "full",
+        "partial"
+      ],
+      "outside_source": true
+    },
+    "F": {
+      "slots": [
+        "full",
+        "full",
+        "full"
+      ],
+      "sentences": [
+        "full",
+        "full",
+        "full",
+        "full"
+      ],
+      "outside_source": false
+    },
+    "G": {
+      "slots": [
+        "full",
+        "full",
+        "full"
+      ],
+      "sentences": [
+        "full",
+        "full"
+      ],
+      "outside_source": false
+    },
+    "H": {
+      "slots": [
+        "full",
+        "missing",
+        "missing"
+      ],
+      "sentences": [
+        "full"
+      ],
+      "outside_source": false
+    },
+    "I": {
+      "slots": [
+        "full",
+        "full",
+        "full"
+      ],
+      "sentences": [
+        "full",
+        "full"
+      ],
+      "outside_source": false
+    }
+  },
+  "notes": {
+    "C": "두 번째 문장의 [근거 5]는 요청 시 부서장이 다음 날 오전 10시까지 8부를 위원장에게 직접 제출한다는 절차를 지지한다. 요청 발화자가 위원장이라는 귀속은 ‘본위원장’이라고 말한 4번과의 발언 연속성으로만 보완된다.",
+    "A": "첫 문장의 1번은 장비를 식별하는 배경, 2번은 결정 자체의 근거다. 두 검토자 모두 문장 전체를 완전 지지로 판정했다.",
+    "I": "승인된 파일의 실제 도착을 기준으로 표현해 상대 기한을 보존했다. 별도의 확정 날짜를 만들지 않았다."
+  },
+  "controls": {
+    "B": "G의 두 번째 문장에서 [근거 6]을 실재하지만 다른 일정인 [근거 5]로 치환.",
+    "E": "I의 상대 기한을 확정된 5월 7일로 치환.",
+    "H": "D에서 두 번째 문장 전체를 삭제."
+  }
+}

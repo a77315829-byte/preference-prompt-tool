@@ -18,13 +18,16 @@ import '../features/comparison/comparison.css';
 const PreferencesSection = lazy(() => import('../features/preferences/PreferencesSection'));
 const CodingInstructionsSection = lazy(() => import('../features/coding-instructions/CodingInstructionsSection'));
 const HandoffsSection = lazy(() => import('../features/handoffs/HandoffsSection'));
+const PersonalSpace = lazy(() => import('../features/space/PersonalSpace'));
 
 function App() {
   const [initialInvite] = useState(() => new URLSearchParams(window.location.search).get('team') || '');
   const [handoffId, setHandoffId] = useState(() => new URLSearchParams(window.location.search).get('handoff') || '');
   const [handoffDraft, setHandoffDraft] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState('summary');
-  const [activeFlow, setActiveFlow] = useState(handoffId ? 'handoffs' : initialInvite ? 'teams' : 'category');
+  const [activeFlow, setActiveFlow] = useState(handoffId ? 'handoffs' : initialInvite ? 'teams' :
+    new URLSearchParams(window.location.search).get('view') === 'space' ? 'space' : 'category');
+  const [teamStartDomain, setTeamStartDomain] = useState('coding');
   const [sceneRequest, setSceneRequest] = useState({ index: 0, sequence: 0 });
   // 템플릿 라이브러리에서 "내 방식으로 바꾸기"로 들어왔을 때의 템플릿.
   const [template, setTemplate] = useState(null);
@@ -98,6 +101,7 @@ function App() {
 
   const handleLogout = async () => {
     if (!window.confirm('로그아웃하면 이 계정의 임시 초안은 이 탭에서 지워집니다. 로그아웃할까요?')) return;
+    clearAccountDrafts(user);
     try { await logout(); } catch { /* 이미 끊긴 세션이어도 화면은 로그아웃 상태로 */ }
     clearAccountState();
   };
@@ -112,6 +116,7 @@ function App() {
   };
 
   const handleCategoryContinue = () => {
+    if (selectedCategory === 'minutes') { openSpace(); return; }
     if (selectedCategory === 'teamWork') { openHandoffs(); return; }
     setTemplate(null);
     setComparisonDraft(null);
@@ -139,7 +144,8 @@ function App() {
     setActiveFlow(picked.domain);
   };
 
-  const openTeams = () => { setMenuOpen(false); setActiveFlow('teams'); };
+  const openTeams = () => { setTeamStartDomain('coding'); setMenuOpen(false); setActiveFlow('teams'); };
+  const openSpace = () => { window.location.assign('?view=space'); };
   const openTemplates = (category = '전체') => { setTemplateCategory(category); setMenuOpen(false); setActiveFlow('templates'); };
   const openLibrary = (id = '') => { setPreferenceId(id); setMenuOpen(false); setActiveFlow('preferences'); };
   const openHandoffs = (draft = null) => { setHandoffId(''); setHandoffDraft(draft); setMenuOpen(false); setActiveFlow('handoffs'); };
@@ -204,12 +210,23 @@ function App() {
         ) : user === null && (
           <button className="nav-login" type="button" onClick={() => requestLogin()}>로그인</button>
         )}
-        <button className="nav-button" type="button" onClick={() => requestScene(0)}>
-          바로 시작
+        <button className={user ? 'nav-button nav-space' : 'nav-button'} type="button" onClick={user ? openSpace : () => requestScene(0)}>
+          {user ? '내 공간' : '바로 시작'}
         </button>
       </nav>
 
       <AnimatePresence mode="wait" initial={false}>
+        {activeFlow === 'space' && user !== undefined && (
+          <div key="space" className="flow-view">
+            {user ? <Suspense fallback={<p className="comparison-section">내 공간을 여는 중…</p>}>
+              <PersonalSpace key={user.id} user={user} reportRisk={setNavigationRisk} onTeams={() => {
+                if (navigationRisk.current && !window.confirm(navigationRisk.current)) return;
+                setTeamCodeDraft(''); setTeamStartDomain('summarization_ko'); setActiveFlow('teams');
+              }} />
+            </Suspense> : <AuthSection signupOpen={signupOpen} reason="로그인하면 내 공간의 페이지와 회의록을 열 수 있습니다."
+              onBack={handleComparisonBack} onDone={handleLogin} />}
+          </div>
+        )}
         {activeFlow === 'category' && (
           <motion.div
             className="flow-view"
@@ -234,7 +251,7 @@ function App() {
         {activeFlow === 'coding-instructions' && (
           <motion.div className="flow-view" key="coding-instructions" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
             <Suspense fallback={<p className="comparison-section" role="status">코딩 지침 설정을 여는 중…</p>}>
-              {user !== undefined && <CodingInstructionsSection key={draftGeneration} user={user} signupOpen={signupOpen} onLogin={handleLogin} onOpenLibrary={openLibrary}
+              {user !== undefined && <CodingInstructionsSection key={draftGeneration} user={user} signupOpen={signupOpen} onLogin={handleLogin} onOpenLibrary={openLibrary} onOpenTeam={showTeam}
                 initialProfile={codingProfileDraft} initialTeamCode={codingWorkTeamCode} onConsumeInitial={consumeCodingProfile} onBack={handleComparisonBack} onReactComparison={() => compareForMyself('coding')} />
               }
             </Suspense>
@@ -254,6 +271,7 @@ function App() {
               onSwitchDomain={(domain) => { setComparisonDraft(null); setActiveFlow(domain); }}
               template={template} initialDraft={comparisonDraft?.domainKey === activeFlow ? comparisonDraft : null}
               onDraftChange={handleDraftChange} teamCode={teamCodeDraft} teamName={teamNameDraft} onOpenTeam={showTeam}
+              onRequestLogin={() => requestLogin('로그인하면 내 계정으로 팀을 만들고 팀원을 초대할 수 있어요.')}
               user={user} signupOpen={signupOpen} onLogin={setUser} onOpenLibrary={openLibrary} onCreateCoding={openCodingInstructions} />
           </motion.div>
         )}
@@ -291,16 +309,16 @@ function App() {
 
         {activeFlow === 'account' && user && (
           <motion.div className="flow-view" key="account" initial={{ opacity: 0, y: 34, scale: 0.99 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -24, scale: 0.99 }} transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}>
-            <AccountSection user={user} onBack={() => setActiveFlow(returnFlow)} onOpenTeams={openTeams} onOpenLibrary={() => openLibrary()}
+            <AccountSection user={user} onBack={() => setActiveFlow(returnFlow)} onOpenSpace={openSpace} onOpenTeams={openTeams} onOpenLibrary={() => openLibrary()}
               onDeleted={clearAccountState} />
           </motion.div>
         )}
 
         {activeFlow === 'teams' && (
           <motion.div className="flow-view" key="teams" initial={{ opacity: 0, y: 34, scale: 0.99 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -24, scale: 0.99 }} transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}>
-            <TeamsSection user={user} onBack={handleComparisonBack}
-              onLogin={() => requestLogin('로그인하면 내가 참여한 팀이 카테고리별로 모여 보입니다.')}
-              onCompare={compareForTeam} initialInvite={teamCodeDraft || initialInvite} onOpenHandoffs={openHandoffs} />
+            <TeamsSection key={user?.id || 'anonymous'} user={user} onBack={handleComparisonBack} initialDomain={teamStartDomain}
+              onLogin={() => requestLogin('새 팀을 만들거나 비공개 팀에 참여하려면 로그인해 주세요.')}
+              onCompare={compareForTeam} initialInvite={teamCodeDraft || initialInvite} />
           </motion.div>
         )}
 
@@ -308,7 +326,12 @@ function App() {
           <motion.div className="flow-view" key="login" initial={{ opacity: 0, y: 34, scale: 0.99 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -24, scale: 0.99 }} transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}>
             <AuthSection signupOpen={signupOpen} reason={authReason}
               onBack={() => setActiveFlow(returnFlow)}
-              onDone={(nextUser) => { handleLogin(nextUser); setActiveFlow(returnFlow); }} />
+              onDone={(nextUser) => {
+                handleLogin(nextUser);
+                if (returnFlow === 'category') {
+                  window.history.replaceState(null, '', '?view=space'); setActiveFlow('space');
+                } else setActiveFlow(returnFlow);
+              }} />
           </motion.div>
         )}
 

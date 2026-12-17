@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import SavePreferencePanel from '../preferences/SavePreferencePanel';
 import SummaryContractPanel from './SummaryContractPanel';
+import ReactExamples from './ReactExamples';
 import { characterCount, isSummaryDomain, MAX_SOURCE_CHARS, sourceTooLong } from './summaryInputPolicy';
 import { fetchHealth, fetchSession, startOptimization, startPreferenceSession, submitPreferenceChoice, undoPreferenceChoice } from './codingApi';
 import ExportPanel from '../../shared/components/ExportPanel';
@@ -62,7 +63,7 @@ function getRemoteAxis(pair, demoMode = true) {
 
 function ComparisonSection({
   onBack, domainKey = 'coding', onSwitchDomain, template = null, initialDraft = null, onDraftChange, teamCode = '',
-  teamName = '', onOpenTeam,
+  teamName = '', onOpenTeam, onRequestLogin,
   user, signupOpen = true, onLogin, onOpenLibrary, onCreateCoding,
 }) {
   const isCoding = domainKey === 'coding';
@@ -324,7 +325,7 @@ function ComparisonSection({
               고른 선호가 더해진 프롬프트입니다.
             </p>
           )}
-          {!isRemote && !teamCode && !template && onSwitchDomain && (domainKey === 'summarization' || domainKey === 'summarization_ko') && (
+          {!isRemote && !template && onSwitchDomain && (domainKey === 'summarization' || domainKey === 'summarization_ko') && (
             <div className="language-switch" role="group" aria-label="요약 언어">
               {[['summarization', '영어 요약'], ['summarization_ko', '한국어 요약']].map(([key, label]) => (
                 <button key={key} type="button" aria-pressed={domainKey === key}
@@ -519,6 +520,9 @@ function ComparisonSection({
                   </ul>
                 </div>
               )}
+              {isCoding && !template && !remoteSession.template_id && (
+                <ReactExamples key={`examples-${remoteSession.session_id}`} axes={remoteSession.axes} />
+              )}
               <PromptLanguageSwitch
                 languages={promptLanguages}
                 value={activeLanguage}
@@ -580,7 +584,7 @@ function ComparisonSection({
               {/* 최적화 중에는 옛 프롬프트를 내보내지 않도록 숨긴다. */}
               {optimizeStatus !== 'running' && <ExportPanel exports={exportsForLanguage} />}
               {isRemote && remoteSession.done && !teamCode && (
-                <TeamPanel sessionId={remoteSession.session_id} domainKey={domainKey} onOpenTeam={onOpenTeam}
+                <TeamPanel sessionId={remoteSession.session_id} domainKey={domainKey} onOpenTeam={onOpenTeam} onRequestLogin={onRequestLogin}
                   valueLabel={(axis, value) => remoteAxisLabels[axis]?.options?.[value] || value} />
               )}
               <div className="prompt-actions">

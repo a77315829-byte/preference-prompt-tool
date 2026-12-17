@@ -1,0 +1,44 @@
+{
+  "version": "0.12",
+  "report_date": "2026-11-27",
+  "evidence_cutoff": "2026-11-24",
+  "actual_period": [
+    "2026-11-20",
+    "2026-11-26"
+  ],
+  "plan_period": [
+    "2026-11-27",
+    "2026-12-03"
+  ],
+  "pages": 8,
+  "rendered_and_visually_reviewed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "blank_issue_request_fields": true,
+  "task_names_verified": 16,
+  "output": "output/pdf/Revealed_진행현황_주간보고서_v0.12.pdf",
+  "identical_copies": [
+    "outputs/Revealed_설계서_v1.2_WBS_v3.3/Revealed_진행현황_주간보고서_v0.12.pdf",
+    "outputs/Revealed_최종제출_준비본_2026-11-18/Revealed_진행현황_주간보고서_v0.12.pdf"
+  ],
+  "sha256": "4d2d2e21a73636075d0ad1d2fa51167267a0570446f45d7fd9b0b433a29b53d0",
+  "embedded_source_links": [
+    "https://docs.granola.ai/help-center/taking-notes/customise-notes-with-templates",
+    "https://docs.granola.ai/help-center/taking-notes/ai-enhanced-notes",
+    "https://help.fellow.ai/en/articles/9844905-customize-your-ai-meeting-notes-with-templates",
+    "https://www.fathom.ai/features/highlights",
+    "https://help.fathom.video/en/articles/3239809",
+    "https://langfuse.com/docs/prompt-management/features/prompt-version-control",
+    "https://github.com/a77315829-byte/preference-prompt-tool",
+    "https://github.com/a77315829-byte/preference-prompt-tool/blob/636a766f717f398951fb5e693d0e29b97ea95585/docs/system-design/README.md",
+    "https://github.com/a77315829-byte/preference-prompt-tool/blob/636a766f717f398951fb5e693d0e29b97ea95585/docs/wbs/2026-11-18/README.md",
+    "https://github.com/a77315829-byte/preference-prompt-tool/blob/636a766f717f398951fb5e693d0e29b97ea95585/docs/final/2026-11-18/README.md"
+  ]
+}

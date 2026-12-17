@@ -1,0 +1,19 @@
+.react-examples { margin: 1rem 0; padding: 1rem; background: #fafaff; color: #1f2944; border: 1px solid #d7d9ed; border-radius: 16px; font-size: 15px; line-height: 1.6; text-align:left; }
+.react-examples summary { color: #453593; font-weight: 750; cursor: pointer; }
+.react-examples .rx-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: .8rem 0; }
+.react-examples .rx-tabs button, .rx-row button { border: 1px solid #c6cce8; padding: .55rem .9rem; background: white; color:#31376d; border-radius: 9px; cursor: pointer; }
+.react-examples .rx-tabs [aria-pressed=true] { background: #504399; color: white; }
+.rx-panes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 325px), 1fr)); gap: .9rem; margin:.8rem 0; }
+.rx-pane { min-width:0; display:flex; flex-direction:column; padding:1rem; border:1px solid #dbdfeb; background:white; border-radius:14px; }
+.rx-pane + .rx-pane { border-color:#accdbf; }
+.rx-pane > strong { margin-bottom:.8rem; color:#343e73; }
+.rx-pane + .rx-pane > strong { color:#12614c; }
+.rx-pane code { display:block; white-space:pre-wrap; overflow-wrap:anywhere; padding:.7rem; border-radius:8px; background:#f2f4fa; color:#253356; font-size:.86rem; }
+.rx-body { flex:1; padding-bottom:.7rem; }
+.rx-body input { min-width:0; max-width:100%; }
+.rx-row { display:flex; gap:8px; }
+.rx-row button { flex:none; color:white; }
+.rx-row input { flex:1; padding:8px; border:1px solid #bac2da; border-radius:8px; }
+.react-examples .rx-profile { border-top:1px solid #d6d9eb; padding-top:.7rem; }
+.react-examples .rx-profile p { margin:.3rem 0; }
+.react-examples .rx-pane:first-child .rx-body > div:not(.rx-row) > button { all: revert; cursor:pointer; }

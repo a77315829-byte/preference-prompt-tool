@@ -664,7 +664,7 @@ def source_leak(prompt: str, source: str, reference: str = "", ngram: int = 5) -
 # 순서가 중요하다: 하위 클래스를 먼저 둔다 (Timeout 은 APIConnectionError 의,
 # ContextWindowExceededError 는 BadRequestError 의 하위 클래스다).
 _API_ERROR_KINDS = (
-    ("AuthenticationError", "인증 실패", "API 키가 없거나 틀렸습니다. .env 의 OPENAI_API_KEY 를 확인해 주세요."),
+    ("AuthenticationError", "인증 실패", "모델 서버가 인증을 거부했습니다. 설정된 API 키와 프로젝트 권한을 확인해 주세요."),
     ("RateLimitError", "호출 한도 초과", "호출 한도나 결제 크레딧이 소진됐습니다. 잠시 뒤 다시 시도하거나 결제 설정을 확인해 주세요."),
     ("BudgetExceededError", "예산 초과", "설정된 지출 상한에 닿았습니다."),
     ("APITimeoutError", "응답 시간 초과", "모델 응답이 제한 시간 안에 오지 않았습니다. 잠시 뒤 다시 시도해 주세요."),
@@ -728,6 +728,9 @@ def describe_api_error(exc: BaseException) -> str:
     남긴다 - 원문은 서버 로그에서 본다.
     """
     names = [cls.__name__ for cls in type(exc).__mro__]
+    # A provider's HTTP status is more precise than a generic SDK exception.
+    if getattr(exc, "status_code", None) == 401:
+        names.append("AuthenticationError")
     for name, title, advice in _API_ERROR_KINDS:
         if name in names:
             return f"{title}: {advice} (오류 종류: {type(exc).__name__})"

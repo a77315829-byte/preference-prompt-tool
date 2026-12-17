@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-26",
+  "environment": "disposable SQLite, Chrome desktop and a 390px mobile viewport, model credentials removed, loopback only",
+  "minutes_and_summary_suite": {
+    "passed": 76,
+    "failures": 0,
+    "includes_schema_14_upgrade_and_sqlite_backup_restore": true
+  },
+  "frontend": {
+    "tests_passed": 138,
+    "failed": 0,
+    "build": "pass"
+  },
+  "browser": {
+    "passed": true,
+    "desktop_owner": true,
+    "mobile_member": true,
+    "guest_denied": true,
+    "clipboard": true,
+    "known_missing_and_unknown_citations": true,
+    "page_errors": [],
+    "summary_input": "fixed synthetic external response",
+    "paid_api_calls": 0
+  },
+  "claims_checked": "source paragraph routing, stored URL and access controls. Semantic correctness of an external summary was not scored.",
+  "python_regression": {
+    "directory": "tests",
+    "passed": 1444,
+    "skipped": [
+      {
+        "case": "test_symlink_outside_build_is_not_served",
+        "reason": "Host does not permit creating symlinks"
+      }
+    ],
+    "api_tests_deselected": 16,
+    "failures": 0,
+    "elapsed_seconds": 1223.874,
+    "non_loopback_denials": [],
+    "snapshot_note": "The additional v14 restore case ran in the 76-test targeted suite after full-suite collection."
+  }
+}

@@ -1,0 +1,218 @@
+[
+  {
+    "slot": "baseline",
+    "entry": "FaqToggle.tsx",
+    "files": [
+      "FaqToggle.tsx"
+    ],
+    "typecheck": true,
+    "typecheck_output": "",
+    "build": true,
+    "build_output": "bundle.cjs  3.4kb\n\n⚡ Done in 8ms",
+    "behavior": "passed",
+    "checks": [
+      true,
+      true,
+      true
+    ],
+    "task": "faq_toggle",
+    "condition": "baseline",
+    "style": {
+      "axes": {
+        "code_structure": {
+          "value": "separated",
+          "check": "file_structure",
+          "score": 0.5,
+          "passed": false,
+          "feedback": "파일 구성 위반: 1개 파일 (목표 2개 이상)."
+        },
+        "style_management": {
+          "value": "theme",
+          "check": "theme_usage",
+          "score": 0.0,
+          "passed": false,
+          "feedback": "스타일 관리 위반: 테마 사용 신호 0개 (목표 2개 이상)."
+        },
+        "type_detail": {
+          "value": "explicit",
+          "check": "type_explicitness",
+          "score": 0.4,
+          "passed": false,
+          "feedback": "타입 작성 위반: 명시적 타입 신호 2개 (목표 5개 이상)."
+        }
+      },
+      "all_passed": false,
+      "signals": {
+        "files": 1,
+        "theme_signals": 0,
+        "type_signals": 2
+      },
+      "quality_issues": [
+        "타입 명시 조건 위반: 공개 함수 FaqToggle의 반환 타입이 없다. 함수 선언에 반환 타입을 명시하라",
+        "파일 구성 위반: 1개 파일 (목표 2개 이상).",
+        "스타일 관리 위반: 테마 사용 신호 0개 (목표 2개 이상).",
+        "타입 작성 위반: 명시적 타입 신호 2개 (목표 5개 이상)."
+      ]
+    }
+  },
+  {
+    "slot": "personalized",
+    "entry": "FaqToggle.tsx",
+    "files": [
+      "FaqToggle.styles.ts",
+      "FaqToggle.tsx"
+    ],
+    "typecheck": true,
+    "typecheck_output": "",
+    "build": true,
+    "build_output": "bundle.cjs  3.7kb\n\n⚡ Done in 1ms",
+    "behavior": "passed",
+    "checks": [
+      true,
+      true,
+      true
+    ],
+    "task": "faq_toggle",
+    "condition": "personalized",
+    "style": {
+      "axes": {
+        "code_structure": {
+          "value": "separated",
+          "check": "file_structure",
+          "score": 1.0,
+          "passed": true,
+          "feedback": "파일 구성 충족: 2개 파일로 제시됨."
+        },
+        "style_management": {
+          "value": "theme",
+          "check": "theme_usage",
+          "score": 1.0,
+          "passed": true,
+          "feedback": "스타일 관리 충족: 테마 사용 신호 37개."
+        },
+        "type_detail": {
+          "value": "explicit",
+          "check": "type_explicitness",
+          "score": 1.0,
+          "passed": true,
+          "feedback": "타입 작성 충족: 명시적 타입 신호 10개."
+        }
+      },
+      "all_passed": true,
+      "signals": {
+        "files": 2,
+        "theme_signals": 37,
+        "type_signals": 10
+      },
+      "quality_issues": []
+    }
+  },
+  {
+    "slot": "baseline",
+    "entry": "ProductSearch.tsx",
+    "files": [
+      "ProductSearch.tsx"
+    ],
+    "typecheck": true,
+    "typecheck_output": "",
+    "build": true,
+    "build_output": "bundle.cjs  3.7kb\n\n⚡ Done in 2ms",
+    "behavior": "passed",
+    "checks": [
+      true,
+      true,
+      true
+    ],
+    "task": "product_search",
+    "condition": "baseline",
+    "style": {
+      "axes": {
+        "code_structure": {
+          "value": "separated",
+          "check": "file_structure",
+          "score": 0.5,
+          "passed": false,
+          "feedback": "파일 구성 위반: 1개 파일 (목표 2개 이상)."
+        },
+        "style_management": {
+          "value": "theme",
+          "check": "theme_usage",
+          "score": 0.0,
+          "passed": false,
+          "feedback": "스타일 관리 위반: 테마 사용 신호 0개 (목표 2개 이상)."
+        },
+        "type_detail": {
+          "value": "explicit",
+          "check": "type_explicitness",
+          "score": 0.4,
+          "passed": false,
+          "feedback": "타입 작성 위반: 명시적 타입 신호 2개 (목표 5개 이상)."
+        }
+      },
+      "all_passed": false,
+      "signals": {
+        "files": 1,
+        "theme_signals": 0,
+        "type_signals": 2
+      },
+      "quality_issues": [
+        "타입 명시 조건 위반: 공개 함수 ProductSearch의 반환 타입이 없다. 함수 선언에 반환 타입을 명시하라",
+        "파일 구성 위반: 1개 파일 (목표 2개 이상).",
+        "스타일 관리 위반: 테마 사용 신호 0개 (목표 2개 이상).",
+        "타입 작성 위반: 명시적 타입 신호 2개 (목표 5개 이상)."
+      ]
+    }
+  },
+  {
+    "slot": "personalized",
+    "entry": "ProductSearch.tsx",
+    "files": [
+      "ProductSearch.styles.ts",
+      "ProductSearch.tsx"
+    ],
+    "typecheck": true,
+    "typecheck_output": "",
+    "build": true,
+    "build_output": "bundle.cjs  4.4kb\n\n⚡ Done in 1ms",
+    "behavior": "passed",
+    "checks": [
+      true,
+      true,
+      true
+    ],
+    "task": "product_search",
+    "condition": "personalized",
+    "style": {
+      "axes": {
+        "code_structure": {
+          "value": "separated",
+          "check": "file_structure",
+          "score": 1.0,
+          "passed": true,
+          "feedback": "파일 구성 충족: 2개 파일로 제시됨."
+        },
+        "style_management": {
+          "value": "theme",
+          "check": "theme_usage",
+          "score": 1.0,
+          "passed": true,
+          "feedback": "스타일 관리 충족: 테마 사용 신호 47개."
+        },
+        "type_detail": {
+          "value": "explicit",
+          "check": "type_explicitness",
+          "score": 1.0,
+          "passed": true,
+          "feedback": "타입 작성 충족: 명시적 타입 신호 15개."
+        }
+      },
+      "all_passed": true,
+      "signals": {
+        "files": 2,
+        "theme_signals": 47,
+        "type_signals": 15
+      },
+      "quality_issues": []
+    }
+  }
+]

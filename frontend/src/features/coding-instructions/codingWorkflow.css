@@ -29,9 +29,25 @@
 .coding-work-history { list-style: none; padding: 0; }
 .coding-work-history li { display: flex; gap: 1rem; justify-content: space-between; align-items: center; padding: .8rem 0; border-bottom: 1px solid #dce4ec; }
 .coding-workflow [hidden] { display: none; }
+.team-rule-results { list-style: none; padding: 0; }
+.team-rule-results li { display: grid; grid-template-columns: 6rem 1fr; gap: .75rem; align-items: start; padding: .75rem 0; border-top: 1px solid #dbe2eb; }
+.team-rule-results p { margin: .25rem 0 0; }
+.team-rule-status { border-radius: 1rem; padding: .25rem .5rem; text-align: center; font-weight: 700; background: #eeeef5; }
+.team-rule-status.compliant { background: #dcf4e9; color: #135a39; }
+.team-rule-status.violation { background: #fce8e8; color: #8a2626; }
+.team-rule-status.needs_review { background: #fff0cd; color: #73501b; }
 @media (max-width: 760px) {
   .coding-workflow { padding: .8rem; }
   .coding-work-columns { grid-template-columns: 1fr; }
   .coding-work-running, .coding-work-history li { align-items: stretch; flex-direction: column; }
   .coding-work-tabs button { flex: 1 1 100%; }
 }
+
+.team-dialog { width:min(32rem,calc(100vw - 2rem)); max-height:85dvh; border:1px solid #e1def1; padding:0; border-radius:1.3rem; color:#29263f; background:#fff; box-shadow:0 28px 80px #23196a30; margin:auto; }
+.team-dialog::backdrop { background:#17153170; backdrop-filter:blur(3px); }
+.team-dialog .ws-step { margin:0; border:0; padding:clamp(1.2rem,4vw,2rem); }
+.team-dialog .ws-input { width:100%; min-width:0; }
+.team-dialog .prompt-actions { display:flex; flex-wrap:wrap; gap:.6rem; }
+.team-dialog h3 { font-size:1.35rem; margin:0 0 1rem; }
+.coding-extras { margin:1.25rem 0; }
+.coding-extras > summary { color:#5146a1; cursor:pointer; font-weight:650; padding:.5rem 0; }

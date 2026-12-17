@@ -52,7 +52,7 @@ export async function mount(url, invitedDomain = 'coding', overrideFetch = null)
     } else if (path === `/api/teams/${state.team.code}`) data = { team: state.team };
     else if (path === '/api/sessions') {
       state.sessions += 1;
-      assert.equal(body.domainKey, state.team.domain_key);
+      assert.equal(body.domainKey, state.expectedDomain ?? state.team.domain_key);
       data = { session };
       state.comparisonSession = session;
     } else if (path === '/api/sessions/s1/choices') {

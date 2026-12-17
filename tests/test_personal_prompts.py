@@ -49,6 +49,44 @@ def test_store_survives_restart_and_prevents_stale_writes(db, monkeypatch):
         store.create(user.id, BODY)
 
 
+@pytest.mark.parametrize("domain,language,topic", [
+    ("summarization_ko", "ko", "담당자와 기한"), ("summarization", "en", ""),
+])
+def test_saved_contract_rechecks_new_minutes_without_carrying_omission(server, domain, language, topic):
+    cookie = signup(server, "minutes")
+    profile = {"length": "short", "extractiveness": "fully", "topic": topic}
+    def inspect(sentences, selected, resolution=None):
+        status, result, _ = request(server, "/summary-contract", {
+            "domainKey": domain, "profile": profile, "sourceText": " ".join(sentences),
+            "requiredSentences": selected, "resolution": resolution,
+        })
+        assert status == 200
+        return result
+
+    first = ["지난주 회의는 월요일이었다.", "회의실을 예약했다.", "교재를 받았다."]
+    second = ["발표는 금요일이다.", "민지가 시연을 맡는다.", "준호가 목요일까지 자료를 낸다."]
+    prior = inspect(first, first, "keep_limits")
+    status, data, _ = request(server, "/preferences", {**BODY, "domainKey": domain,
+                                                       "prompt": prior["prompts"][language]}, cookie)
+    assert status == 201
+    path = "/preferences/" + data["preference"]["id"]
+    stored = request(server, path, cookie=cookie)[1]["preference"]
+    assert stored["summary_settings"] == {"profile": profile, "language": language}
+    assert not any(s in json.dumps(stored, ensure_ascii=False) for s in first)
+    profile = stored["summary_settings"]["profile"]
+    assert inspect(second, second[:2])["status"] == "ready"
+    blocked = inspect(second, second)
+    assert blocked["status"] == "needs_resolution" and not blocked["task_requests"]
+    assert blocked["conflict"]["kind"] == "required_over_budget"
+    done = inspect(second, second, "expand")
+    assert done["effective_profile"]["length"] == "normal" and done["coverage_policy"] == "all_required"
+    assert all(s in done["task_requests"][language] for s in second)
+    assert request(server, path, cookie=cookie)[1]["preference"]["revision"] == 1
+    changed = request(server, path + "/update", {**BODY, "domainKey": domain, "revision": 1,
+                      "prompt": "추가 규칙\n" + stored["prompt"]}, cookie)[1]["preference"]
+    assert changed["summary_settings"] is None
+
+
 @pytest.mark.parametrize("changes", [{"title": " "}, {"prompt": ""}, {"prompt": "a" * 20001}, {"note": "a" * 1001}, {"domainKey": "idle_tracker"}])
 def test_invalid_content_is_not_stored(db, changes):
     user, _ = AuthService(db).signup("alice", "alice-password-123")

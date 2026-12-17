@@ -13,6 +13,14 @@ export const CATEGORY_LABEL = {
 
 export const categoryLabel = (domainKey) => CATEGORY_LABEL[domainKey] || domainKey;
 
+// Both source languages contribute to the same summary preferences.
+export const teamCategory = key => key === 'summarization' ? 'summarization_ko' : key;
+export const teamCategoryLabel = key => {
+  if (teamCategory(key) === 'summarization_ko') return '문서 요약';
+  if (key === 'coding') return '코딩 지침 맞추기';
+  return categoryLabel(key);
+};
+
 // 도메인 이름과 비교 화면 흐름 이름은 같다.
 export const flowOfDomain = (domainKey) => domainKey;
 

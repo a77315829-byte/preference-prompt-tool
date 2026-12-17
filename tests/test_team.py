@@ -236,11 +236,13 @@ def _finished_session(base, pick, cookie=None):
 
 
 def test_api_team_flow_without_leaking_sources(server) -> None:
+    # Public teams created by earlier releases retain their existing invitation flow.
+    code = api_server.TEAMS.create("이전 체험 팀", "coding")
     for name, pick in (("민수", "a"), ("지은", "b")):
-        status, data = _call(server, "/teams/devteam/members",
+        status, data = _call(server, f"/teams/{code}/members",
                              {"sessionId": _finished_session(server, pick), "name": name})
         assert status == 200
-    status, data = _call(server, "/teams/devteam")
+    status, data = _call(server, f"/teams/{code}")
     assert status == 200
     result = data["team"]
     assert result["members"] == ["민수", "지은"]

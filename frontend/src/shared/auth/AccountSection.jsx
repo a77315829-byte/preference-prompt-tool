@@ -3,7 +3,7 @@ import { changePassword, deleteAccount, fetchMe } from './authApi';
 
 // 내 계정: 내 팀 바로가기, 비밀번호 변경과 탈퇴. 비밀번호 변경과 탈퇴는 지금 비밀번호를
 // 다시 받는다 - 로그인된 화면만 가진 사람이 바꾸거나 지우지 못하게.
-function AccountSection({ user, onBack, onDeleted, onOpenTeams, onOpenLibrary }) {
+function AccountSection({ user, onBack, onDeleted, onOpenTeams, onOpenLibrary, onOpenSpace }) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -57,6 +57,7 @@ function AccountSection({ user, onBack, onDeleted, onOpenTeams, onOpenLibrary })
           <p className="eyebrow">ACCOUNT</p>
           <h2>내 계정</h2>
           <p>{user.username} 님으로 로그인되어 있습니다.</p>
+          <button type="button" className="prompt-copy-button" onClick={onOpenSpace}>내 공간 · 회의록 열기</button>
         </div>
 
         {state.error && <p className="ws-error" role="alert">{state.error}</p>}

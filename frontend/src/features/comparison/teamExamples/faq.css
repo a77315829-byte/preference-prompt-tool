@@ -1,0 +1,29 @@
+.react-examples .faq {
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 16px;
+    margin: 16px 0;
+}
+
+.react-examples .faq__question {
+    font-size: 1.2em;
+    margin: 0 0 8px;
+}
+
+.react-examples .faq__toggle-button {
+    background-color: #007BFF;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+.react-examples .faq__toggle-button:focus {
+    outline: 2px solid #0056b3;
+}
+
+.react-examples .faq__answer {
+    margin-top: 8px;
+    font-size: 1em;
+}

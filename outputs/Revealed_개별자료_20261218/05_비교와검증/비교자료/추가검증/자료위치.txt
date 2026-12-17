@@ -1,0 +1,8 @@
+기존 검증 자료에서 발표에 사용한 집계 항목을 발췌했습니다. 경로는 저장소 기준입니다.
+01_과거기록    benchmarks/personalsum_history/scores.json
+02_필수문장    benchmarks/personalsum_one_sentence/scores.json
+03_분량충돌    benchmarks/summary_matched_preflight/scores.json
+04_한국어회의록    benchmarks/korean_minutes_citations/results.json
+05_코딩답변    benchmarks/coding_react_current/results/2026-11-12/scores.json
+06_React스타일    benchmarks/react_style_current/results/2026-11-12/scores.json
+11월 17일 추가 검증은 MACSum 폴더의 03_필수문장_scores.json에 함께 있습니다.

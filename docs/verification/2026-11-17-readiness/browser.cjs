@@ -3,8 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1110-778-0_26.1110.778.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright');
-const BASE = 'http://127.0.0.1:18769';
-const OUT = path.resolve(__dirname, '../../../tmp/readiness-20261117/ui');
+const BASE = process.env.VERIFY_BASE || 'http://127.0.0.1:18769';
+const OUT = process.env.VERIFY_BROWSER_OUT || path.resolve(__dirname, '../../../tmp/readiness-20261117/ui');
 fs.mkdirSync(OUT, { recursive: true });
 const results = [], errors = [], external = [], posts = [];
 const SOURCE = 'The launch moved to Friday. Testing remains unfinished. Funding depends on approval.';
@@ -81,17 +81,25 @@ async function main() {
   });
   await step('03 saved instructions combine with a new task without changing stored content', async () => {
     await page.getByRole('button', { name: '새 작업에 쓰기', exact: true }).click();
-    await page.locator('#preference-task').fill(NEXT);
-    const request = await page.locator('#preference-request').inputValue();
-    assert.ok(request.includes(saved.prompt)); assert.ok(request.includes(NEXT)); assert.ok(!request.includes(SOURCE));
-    assert.equal(await page.getByRole('button', { name: '이 지침으로 AI 실행', exact: true }).isDisabled(), true);
-    await page.getByRole('button', { name: '지침 + 새 작업 복사', exact: true }).click();
+    const sourceField = page.locator('.summary-contract-source');
+    assert.equal(await sourceField.inputValue(), '');
+    const checked = page.waitForResponse(r => new URL(r.url()).pathname === '/api/summary-contract' && r.request().method() === 'POST');
+    await sourceField.fill(NEXT);
+    const checkedResponse = await checked;
+    assert.equal(checkedResponse.status(), 200);
+    const fresh = await checkedResponse.json();
+    assert.equal(fresh.status, 'ready');
+    assert.deepEqual(fresh.original_profile, contract.effective_profile);
+    assert.deepEqual(fresh.required_sentences, []);
+    const request = fresh.task_requests.ko;
+    assert.ok(request.includes(NEXT)); assert.ok(!request.includes(SOURCE));
+    await page.getByRole('button', { name: '원문·남길 문장과 함께 복사', exact: true }).click();
     // Windows clipboard converts LF to CRLF; compare text with line endings normalized.
     assert.equal((await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n'), request);
     const stored = (await (await ctx.request.get(`${BASE}/api/preferences/${saved.id}`)).json()).preference;
     assert.equal(stored.prompt, saved.prompt); assert.equal(stored.revision, saved.revision);
     assert.ok(!JSON.stringify(stored).includes(NEXT));
-    await page.locator('#preference-task').scrollIntoViewIfNeeded();
+    await sourceField.scrollIntoViewIfNeeded();
     await page.screenshot({ path: path.join(OUT, '03-new-task-reuse.png') });
   });
   await step('04 AI answer settings still generate and save a separate TypeScript React profile', async () => {

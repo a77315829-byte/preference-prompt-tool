@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AuthSection from '../../shared/auth/AuthSection';
 import { fetchHealth } from '../comparison/codingApi';
+import SummaryContractPanel from '../comparison/SummaryContractPanel';
 import { createPreference, deletePreference, getPreference, listPreferences, runPreference, updatePreference } from './preferencesApi';
 import { composePreferenceRequest, PREFERENCE_CATEGORIES, WORK_EXAMPLES } from './preferenceText';
 import TeamPreferenceComparison from './TeamPreferenceComparison';
@@ -25,6 +26,7 @@ function PreferencesSection({ user, signupOpen, onLogin, onBack, onStartComparis
   const [search, setSearch] = useState('');
   const [libraryView, setLibraryView] = useState('list');
   const [task, setTask] = useState('');
+  const [useSavedText, setUseSavedText] = useState(false);
   const [output, setOutput] = useState(null);
   const [basis, setBasis] = useState('personal');
   const [teamComparison, setTeamComparison] = useState(null);
@@ -47,6 +49,7 @@ function PreferencesSection({ user, signupOpen, onLogin, onBack, onStartComparis
   }, []);
 
   const adopt = (next, mode = 'use') => {
+    setUseSavedText(false);
     setItem(next); setForm(formOf(next)); setView(mode); setTask(''); setOutput(null); setCopied(''); setNotice('');
     setBasis('personal'); setTeamComparison(null); setTaskDraft(null);
     window.setTimeout(() => editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
@@ -94,6 +97,7 @@ function PreferencesSection({ user, signupOpen, onLogin, onBack, onStartComparis
     try {
       const saved = item.id ? await updatePreference(item.id, { ...form, revision: item.revision }) : await createPreference(form);
       setItem(saved); setForm(formOf(saved));
+      setUseSavedText(false);
       setBasis('personal'); setTeamComparison(null); setTaskDraft(null);
       setItems((current) => [saved, ...(current || []).filter((p) => p.id !== saved.id)]);
       setNotice('저장했어요. 새 작업에 사용할 수 있습니다.');
@@ -118,6 +122,7 @@ function PreferencesSection({ user, signupOpen, onLogin, onBack, onStartComparis
   };
 
   const chosenPrompt = basis === 'custom' ? taskDraft?.prompt || '' : basis === 'team' ? teamComparison?.team_prompt || '' : item?.prompt || '';
+  const summarySettings = basis === 'personal' && item?.summary_settings;
   const requestText = item?.id ? composePreferenceRequest(chosenPrompt, task, item.domain_key) : '';
   const copy = async (kind, text) => {
     try { await navigator.clipboard.writeText(text); setCopied(kind); setError(''); }
@@ -235,18 +240,28 @@ function PreferencesSection({ user, signupOpen, onLogin, onBack, onStartComparis
               </div>
               <p className="ws-help" role="status">{basis === 'custom' ? '이번 작업: 항목별로 고른 작업용 지침 · 원본은 그대로 유지' : basis === 'team' ? `이번 작업: ${teamComparison?.team_name}의 팀 기준` : '이번 작업: 보관한 내 개인 지침'}
                 {!teamComparison && ' · 팀용을 쓰려면 먼저 위에서 팀 기준을 확인하세요.'}</p>
+              {basis === 'team' && teamComparison?.team_code && ['summarization', 'summarization_ko'].includes(item.domain_key)
+                && <a className="ws-small-button" href={'?' + new URLSearchParams({ team: teamComparison.team_code, view: 'minutes' })}>팀 회의록 열기</a>}
               </>}
               <details className="ws-raw"><summary>이번에 사용할 지침 보기</summary><pre className="prompt-box"><code>{chosenPrompt}</code></pre></details>
-              {onHandoff && <div className="handoff-from-preference">
+              {onHandoff && <details className="handoff-from-preference"><summary>확장 기능 · 작업 인수인계</summary>
                 <button className="prompt-reset-button" type="button" disabled={Boolean(busy)} onClick={() => {
                   if (leaveOk()) onHandoff({ title: `${item.title} 작업 인수인계`.slice(0, 100), prompt: chosenPrompt,
                     purpose: item.domain_key === 'coding' ? task : '' });
                 }}>이 지침으로 작업 넘기기</button>
                 <p className="ws-help">현재 선택한 지침을 다음 화면에 가져갑니다. 진행 상황·남은 일을 확인하고 직접 저장·공유하며, 보관함 원본은 바뀌지 않습니다.</p>
-              </div>}
+              </details>}
               {basis === 'custom' && taskDraft && <SaveTaskPreferencePanel key={`${item.id}-${taskDraft.snapshot}`}
                 item={item} comparison={teamComparison} draft={taskDraft} disabled={Boolean(busy)} onBusy={setBusy}
                 onSaved={(saved) => setItems((current) => [saved, ...(current || []).filter((p) => p.id !== saved.id)])} onOpen={open} />}
+              {summarySettings && <button type="button" className="ws-small-button" disabled={Boolean(busy)}
+                onClick={() => { setUseSavedText(!useSavedText); setCopied(''); }}>
+                {useSavedText ? '새 원문의 조건 다시 확인' : '조건 확인 없이 저장한 지침 직접 사용'}
+              </button>}
+              {summarySettings && !useSavedText ? <SummaryContractPanel key={`${item.id}-${item.revision}`}
+                domainKey={item.domain_key} initialSource={task} onSourceChange={setTask}
+                initialProfile={summarySettings.profile} reuseLanguage={summarySettings.language}
+                user={user} signupOpen={signupOpen} onLogin={onLogin} onOpenLibrary={open} /> : <>
               <label className="task-input-label" htmlFor="preference-task">{item.domain_key === 'coding' ? '이번에 만들 기능이나 개발 요청' : '이번에 요약할 원문'}</label>
               <textarea id="preference-task" className="task-input" rows={6} maxLength={12000} value={task} onChange={(e) => { setTask(e.target.value); setCopied(''); }} placeholder="새 작업 내용을 여기에 넣으세요." />
               <button className="ws-small-button" type="button" disabled={Boolean(busy)} onClick={() => {
@@ -272,6 +287,7 @@ function PreferencesSection({ user, signupOpen, onLogin, onBack, onStartComparis
               {item.coding_profile_matches && <CodingWorkflowPanel key={`${item.id}-${item.revision}`}
                 draft={{ profile: item.coding_profile, prompt: item.prompt }} preference={item} user={user}
                 signupOpen={signupOpen} onLogin={onLogin} onOpenLibrary={id => open(id)} task={task} />}
+              </>}
             </>}
           </div>}
         </>}

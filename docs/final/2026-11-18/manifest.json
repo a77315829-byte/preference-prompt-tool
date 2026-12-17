@@ -1,5 +1,6 @@
 {
   "date": "2026-11-18",
+  "updated": "2026-11-26",
   "code_basis": "0bbff8021717e22e2e9a204d70e02e0948803b76",
   "status": "준비본; 팀 리허설·공식 제출 요건 확인 필요",
   "paid_model_api_calls": 0,
@@ -60,11 +61,32 @@
       "sha256": "9ce47607c9d9160f151d7a78e857b030d56e744755cc475318dfe2ba5fcc8ea8"
     },
     {
-      "title": "최신 주간보고서 v0.11 · 11/20 발표 · 13쪽",
-      "source": "output/pdf/Revealed_진행현황_주간보고서_v0.11.pdf",
-      "file": "Revealed_진행현황_주간보고서_v0.11.pdf",
-      "bytes": 947279,
-      "sha256": "03a3f6d044875ff206ecf9984aa70ba1bdfe87f2d9799f007e3b8c9ddcb79239"
+      "title": "최신 주간보고서 v0.14 · 11/27 발표 · 8쪽",
+      "source": "output/pdf/Revealed_진행현황_주간보고서_v0.14.pdf",
+      "file": "Revealed_진행현황_주간보고서_v0.14.pdf",
+      "bytes": 573014,
+      "sha256": "039d9cd357b59aa1f90988a622e64a754fd508865dcd27ddae97af6fcebdbffc"
+    },
+    {
+      "title": "전체 분석·설계서 보완 · 팀 회의록 UC-25와 WBS 연결",
+      "source": "docs/system-design/team-minutes.md",
+      "file": "team-minutes.md",
+      "bytes": 8185,
+      "sha256": "27398ab15be01a9aab15dae030cfa9154a1edef2096bed05d90b34da1025b461"
+    },
+    {
+      "title": "11/20 주간 발표 대본 v0.11 · 본문과 예상 질문 · 4쪽",
+      "source": "output/pdf/Revealed_주간보고_발표대본_v0.11.pdf",
+      "file": "Revealed_주간보고_발표대본_v0.11.pdf",
+      "bytes": 151667,
+      "sha256": "183f24517ac2ce210199351087d7ac3fe918dff7ac33613c308fa79b9fe47a04"
+    },
+    {
+      "title": "프로젝트 소개·최종 목표 v1.0 · 5쪽",
+      "source": "output/pdf/Revealed_프로젝트소개_최종목표_v1.0.pdf",
+      "file": "Revealed_프로젝트소개_최종목표_v1.0.pdf",
+      "bytes": 160785,
+      "sha256": "b5751e0a7848e53b6584137984dbf171168a90032f0c8ea8be785c982cf9178c"
     }
   ]
 }

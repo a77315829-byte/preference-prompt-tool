@@ -14,6 +14,8 @@ test('팀 목록을 카테고리별로 묶고, 최근 카테고리가 위에 온
     ['coding', ['b']],
   ]);
   assert.deepEqual(groupByCategory([]), []);
+  const summaries = [{ domain_key: 'summarization' }, { domain_key: 'summarization_ko' }];
+  assert.deepEqual(groupByCategory(summaries), [{ domainKey: 'summarization_ko', items: summaries }]);
 });
 
 test('최근 본 팀: 같은 코드는 맨 앞으로 옮기고 개수를 제한한다', () => {

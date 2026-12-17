@@ -1,0 +1,37 @@
+{
+  "version": "0.14",
+  "report_date": "2026-11-27",
+  "actual_period": [
+    "2026-11-20",
+    "2026-11-26"
+  ],
+  "plan_period": [
+    "2026-11-27",
+    "2026-12-03"
+  ],
+  "pages": 8,
+  "all_pages_periods_checked": true,
+  "visual_review_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "blank_issue_request_fields": true,
+  "embedded_source_links": [
+    "https://github.com/a77315829-byte/preference-prompt-tool",
+    "https://github.com/a77315829-byte/preference-prompt-tool/blob/636a766f717f398951fb5e693d0e29b97ea95585/docs/system-design/README.md",
+    "https://github.com/a77315829-byte/preference-prompt-tool/blob/636a766f717f398951fb5e693d0e29b97ea95585/docs/wbs/2026-11-18/README.md",
+    "https://github.com/a77315829-byte/preference-prompt-tool/blob/636a766f717f398951fb5e693d0e29b97ea95585/docs/final/2026-11-18/README.md"
+  ],
+  "output": "output/pdf/Revealed_진행현황_주간보고서_v0.14.pdf",
+  "identical_copies": [
+    "outputs/Revealed_설계서_v1.2_WBS_v3.3/Revealed_진행현황_주간보고서_v0.14.pdf",
+    "outputs/Revealed_최종제출_준비본_2026-11-18/Revealed_진행현황_주간보고서_v0.14.pdf"
+  ],
+  "sha256": "039d9cd357b59aa1f90988a622e64a754fd508865dcd27ddae97af6fcebdbffc"
+}

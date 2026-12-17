@@ -52,38 +52,52 @@ def test_invitation_never_recreates_a_missing_team(db):
         store.get("missing-team")
 
 
+def test_guest_cannot_create_team_through_either_route(server):
+    payload = {"name": "체험 팀", "domainKey": "coding"}
+    for cookie in (None, "session=invalid"):
+        assert _call(server, "/teams", payload, cookie)[0] == 401
+    assert _call(server, "/coding-work/teams", payload)[0] == 401
+    sid = _finished_session(server, "a")
+    for flags in ({}, {"requireExisting": False}, {"requireExisting": True}):
+        assert _call(server, "/teams/newguest/members", {"sessionId": sid, "name": "guest", **flags})[0] == 400
+    with api_server.DB.connect() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM teams").fetchone()[0] == 0
+
+
 def test_create_preview_compare_and_explicitly_merge(server):
-    status, data = _call(server, "/teams", {"name": "프론트엔드팀", "domainKey": "coding"})
+    owner = signup(server, "owner")
+    status, data = _call(server, "/teams", {"name": "프론트엔드팀", "domainKey": "coding"}, owner)
     assert status == 201
     created = data["team"]
     assert created["name"] == "프론트엔드팀"
     assert created["members"] == [] and created["prompt"] == "" and created["exports"] == []
     code = created["code"]
-    assert _call(server, f"/teams/{code}")[1]["team"]["members"] == []
-    session_id = _finished_session(server, "a")
+    assert _call(server, f"/teams/{code}", cookie=owner)[1]["team"]["members"] == []
+    session_id = _finished_session(server, "a", owner)
     # 초대를 보거나 비교만 마쳐도 아직 팀에는 반영되지 않는다.
-    assert _call(server, f"/teams/{code}")[1]["team"]["members"] == []
+    assert _call(server, f"/teams/{code}", cookie=owner)[1]["team"]["members"] == []
     status, data = _call(server, f"/teams/{code}/members", {
         "sessionId": session_id, "name": "민수", "requireExisting": True,
-    })
+    }, owner)
     assert status == 200
-    assert data["team"]["members"] == ["민수"] and data["team"]["prompt"]
+    assert data["team"]["members"] == ["owner"] and data["team"]["prompt"]
     assert data["team"]["name"] == "프론트엔드팀"
     assert _call(server, "/teams/expired-invite/members", {
         "sessionId": session_id, "name": "민수", "requireExisting": True,
-    })[0] == 400
+    }, owner)[0] == 400
 
 
 def test_create_validates_name_domain_and_mismatched_comparisons(server):
+    owner = signup(server, "owner")
     for body in ({"name": " ", "domainKey": "coding"}, {"name": "a" * 61},
                  {"name": "팀", "domainKey": "idle_tracker"}):
-        assert _call(server, "/teams", body)[0] == 400
-    _, data = _call(server, "/teams", {"name": "요약팀", "domainKey": "summarization_ko"})
+        assert _call(server, "/teams", body, owner)[0] == 400
+    _, data = _call(server, "/teams", {"name": "요약팀", "domainKey": "summarization_ko"}, owner)
     code = data["team"]["code"]
     assert _call(server, f"/teams/{code}/members", {
-        "sessionId": _finished_session(server, "a"), "name": "민수", "requireExisting": True,
-    })[0] == 400
-    assert _call(server, f"/teams/{code}")[1]["team"]["members"] == []
+        "sessionId": _finished_session(server, "a", owner), "name": "민수", "requireExisting": True,
+    }, owner)[0] == 400
+    assert _call(server, f"/teams/{code}", cookie=owner)[1]["team"]["members"] == []
 
 
 def test_private_team_http_access_and_owner_invitation_controls(server):

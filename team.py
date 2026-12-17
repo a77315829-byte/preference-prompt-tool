@@ -143,7 +143,7 @@ class TeamStore:
 
     def add(self, code: str, domain_key: str, name: str, history: History,
             user_id: int | None = None, username: str | None = None,
-            require_existing: bool = False) -> list[Member]:
+            require_existing: bool = False, *, compatible_domains: tuple[str, ...] = ()) -> list[Member]:
         """팀에 더한다. 같은 사람(로그인한 사람은 같은 아이디, 아니면 같은 이름)이 다시
         더하면 그 사람의 기록을 새것으로 바꾼다 (다시 해 본 경우)."""
         if not _CODE.match(code or ""):
@@ -166,7 +166,7 @@ class TeamStore:
                 if require_existing:
                     raise TeamError("초대한 팀을 찾을 수 없습니다. 팀원에게 새 초대를 요청해 주세요.")
                 self._create_team(conn, code, domain_key, user_id, now_dt)
-            elif team["domain_key"] != domain_key:
+            elif team["domain_key"] != domain_key and team["domain_key"] not in compatible_domains:
                 raise TeamError(f"이 팀 코드는 다른 카테고리({team['domain_key']})에 쓰이고 있습니다.")
             if team is not None and team['protected']:
                 known = user_id is not None and (team['created_by'] == user_id or conn.execute(

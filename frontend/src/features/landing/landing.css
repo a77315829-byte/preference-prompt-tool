@@ -196,3 +196,37 @@
   .category-deck .selection-button { width: auto; min-height: 36px; padding: 8px 12px; }
   .narrative-rail { display: none; }
 }
+
+/* Keep both coding actions in the document flow, including under zoom. */
+.narrative-shell, .category-deck-viewport { touch-action:pan-y; }
+.narrative-shell .narrative-intro-scene { overflow-y:auto; overflow-x:hidden; grid-template-rows:auto minmax(min-content,1fr); }
+.narrative-intro-scene .narrative-category-stage { min-height:fit-content; max-height:none; height:auto; align-self:start; min-width:0; }
+.narrative-category-stage .category-deck { flex:none; min-width:0; }
+.category-deck .category-deck-viewport { flex:none; height:clamp(188px,24dvh,235px); }
+.category-deck-viewport .category-card { padding:14px 18px; }
+.category-deck-viewport .category-card-copy { padding:4px 0; }
+.category-deck-viewport .category-card p { max-width:none; }
+.category-deck-viewport .category-arrow { display:none; }
+.narrative-intro-copy > p:not(.hero-kicker) { font-size:.9rem; margin:.5rem auto .8rem; line-height:1.5; }
+@media (min-width:761px) {
+  .narrative-category-stage .category-selection.has-two-actions { flex-direction:row; align-items:center; }
+  .coding-mode-actions { width:min(75%,38rem); }
+}
+@media (max-height:780px) {
+  .narrative-intro-copy > p:not(.hero-kicker), .narrative-intro-copy .hero-kicker { display:none; }
+  .narrative-intro-copy h1 { font-size:clamp(24px,4.7dvh,38px); margin:0 0 .5rem; }
+  .narrative-intro-scene .narrative-category-stage { padding:14px 18px; }
+}
+@media (max-width:520px) {
+  .category-deck .coding-mode-button { padding:.65rem; font-size:.78rem; overflow-wrap:anywhere; }
+  .category-deck .coding-mode-button small { white-space:normal; }
+  .narrative-intro-scene .narrative-category-stage { width:100%; }
+  .narrative-intro-copy > p:not(.hero-kicker) { display:none; }
+  .narrative-intro-copy .ws-small-button { font-size:.77rem; padding:.45rem; }
+}
+@media (max-width:360px) { .coding-mode-actions { grid-template-columns:1fr; } }
+@media (max-height:480px) and (min-width:600px) {
+  .narrative-shell .narrative-intro-scene { grid-template-rows:auto; }
+}
+
+@media (max-width:520px) { .category-deck .coding-mode-button span[aria-hidden] { display:none; } }

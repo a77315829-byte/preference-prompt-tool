@@ -130,6 +130,57 @@ async function finishCoding(ui) {
   await ui.act(async () => document.querySelector('[aria-label^="예시 A 선택"]').click());
 }
 
+test('보관함의 요약 기준은 새 원문과 선택을 자동 확인한 뒤 작업 요청을 제공한다', async () => {
+  const api = shelfServer();
+  const profile = { length: 'short', extractiveness: 'fully', topic: '일정' };
+  api.state.records.push({ id: 'minutes', title: '회의록 기준', domain_key: 'summarization_ko', revision: 1,
+    prompt: '보관한 지침', summary_settings: { profile, language: 'en' }, updated_at: '2026-11-20' });
+  const requests = [];
+  const ui = await mount('https://example.test/', 'summarization_ko', async (path, options) => {
+    if (path !== '/api/summary-contract') return api.fetch(path, options);
+    const body = JSON.parse(options.body);
+    requests.push(body);
+    const sentences = body.sourceText.split('\n');
+    const blocked = body.requiredSentences.length > 2;
+    return { ok: true, json: async () => ({
+      status: blocked && !body.resolution ? 'needs_resolution' : 'ready',
+      conflict: blocked ? { message: '세 문장은 두 문장 한도를 넘습니다.' } : null,
+      available_resolutions: blocked ? ['expand'] : [], available_sentences: sentences,
+      original_profile: body.profile, effective_profile: body.profile,
+      prompts: { en: 'Instructions' }, task_requests: { en: 'Request\n' + body.sourceText },
+    }) };
+  });
+  const settle = () => ui.act(() => new Promise(resolve => setTimeout(resolve, 400)));
+  try {
+    await ui.click('내 선호 보관함');
+    await ui.click('새 작업에 사용');
+    assert.equal(document.querySelector('.summary-contract-source').value, '');
+    assert.equal(document.querySelector('[aria-label="요약 분량"]').value, 'short');
+    assert.equal(document.querySelector('#preference-task'), null);
+    const source = '발표는 금요일이다.\n민지가 시연한다.\n자료는 목요일까지 낸다.';
+    await ui.fill('.summary-contract-source', source);
+    await settle();
+    assert.deepEqual(requests.at(-1).profile, profile);
+    assert.equal(document.querySelector('[aria-label="조건 확인 지침 언어"]').value, 'en');
+    for (const input of document.querySelectorAll('.summary-contract [type=checkbox]')) {
+      await ui.act(() => input.click());
+    }
+    assert.equal(document.querySelector('.summary-contract-result'), null);
+    await settle();
+    assert.match(document.querySelector('.summary-contract [role=alert]').textContent, /한도/);
+    assert.equal(document.querySelector('.summary-contract-result'), null);
+    await ui.act(() => document.querySelector('[value=expand]').click());
+    await settle();
+    await ui.click('원문·남길 문장과 함께 복사');
+    assert.equal(ui.state.copied, 'Request\n' + source);
+    await ui.fill('.summary-contract-source', '다음 주에는 전원이 참석한다.');
+    await settle();
+    assert.deepEqual(requests.at(-1).requiredSentences, []);
+    assert.equal(requests.at(-1).resolution, null);
+    assert.equal(api.state.writes + api.state.runs, 0);
+  } finally { await ui.close(); }
+});
+
 test('비교 결과 저장 → 수정 → 새 요청에 복사·실행 → 다시 열기', async () => {
   const api = shelfServer({ live: true });
   const ui = await mount('https://example.test/', 'coding', api.fetch);

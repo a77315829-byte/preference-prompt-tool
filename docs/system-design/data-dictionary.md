@@ -1,5 +1,14 @@
 # 데이터 사전
 
+11/26 회의록과 내 공간에 추가된 테이블은 아래와 같다. [권한과 회의록 링크](team-minutes.md)
+
+| 마이그레이션 | 테이블 | 저장 내용 |
+|---|---|---|
+| 15 | `team_minutes`, `minute_summaries` | 팀이 공유하는 원문 사본과 문단 번호, 당시 기준, 저장한 요약 |
+| 16 | `personal_pages` | 계정별 메모 제목·본문과 수정 버전 |
+| 17 | `private_minutes`, `private_minute_summaries` | 계정 소유의 회의 원문, 원문 발췌와 인용 문단, 저장한 요약 |
+| 17 | `meeting_presets` | 계정별 가져오기 기본 분량·표현·우선 주제와 추가 지침 |
+
 2026-11-12 · app_db.py migration 14의 빈 메모리 DB 스키마. 사용자 데이터는 포함하지 않는다.
 
 [통합 설계서](README.md) · [추출 원자료](source-evidence.json)

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import SavePreferencePanel from '../preferences/SavePreferencePanel';
 import { characterCount, MAX_SOURCE_CHARS, MAX_TOPIC_CHARS } from './summaryInputPolicy';
 import './SummaryContractPanel.css';
@@ -16,7 +16,7 @@ function describe(profile) {
   return `${LENGTHS[profile?.length] || '분량 미정'} / ${WORDING[profile?.extractiveness] || '표현 방식 미정'}`;
 }
 
-export default function SummaryContractPanel({ domainKey, initialSource = '', initialProfile = {}, user, signupOpen, onLogin, onOpenLibrary }) {
+export default function SummaryContractPanel({ domainKey, initialSource = '', initialProfile = {}, reuseLanguage, onSourceChange, user, signupOpen, onLogin, onOpenLibrary }) {
   const id = useId();
   const [source, setSource] = useState(initialSource);
   const [length, setLength] = useState(initialProfile.length || '');
@@ -28,7 +28,7 @@ export default function SummaryContractPanel({ domainKey, initialSource = '', in
   const [conflict, setConflict] = useState(null);
   const [resolutionOptions, setResolutionOptions] = useState([]);
   const [result, setResult] = useState(null);
-  const [language, setLanguage] = useState('ko');
+  const [language, setLanguage] = useState(reuseLanguage || 'ko');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState('');
@@ -63,6 +63,7 @@ export default function SummaryContractPanel({ domainKey, initialSource = '', in
   const changeSource = (value) => {
     invalidate();
     setSource(value);
+    onSourceChange?.(value);
     setSentences([]);
     setRequired([]);
   };
@@ -73,9 +74,8 @@ export default function SummaryContractPanel({ domainKey, initialSource = '', in
       ? previous.filter((item) => item !== sentence) : [...previous, sentence]);
   };
 
-  const inspect = async (event) => {
-    event.preventDefault();
-    if (!source.trim() || sourceTooLong || topicTooLong || !length || !wording || busy) return;
+  const inspect = useCallback(async () => {
+    if (!source.trim() || sourceTooLong || topicTooLong || !length || !wording) return;
     const ticket = ++revision.current;
     pending.current?.abort();
     const controller = new AbortController();
@@ -110,7 +110,13 @@ export default function SummaryContractPanel({ domainKey, initialSource = '', in
         pending.current = null;
       }
     }
-  };
+  }, [domainKey, length, wording, topic, required, resolution, source, sourceTooLong, topicTooLong]);
+
+  useEffect(() => {
+    if (!reuseLanguage) return undefined;
+    const timer = window.setTimeout(inspect, 300);
+    return () => window.clearTimeout(timer);
+  }, [inspect, reuseLanguage]);
 
   const ready = result?.status === 'ready';
   const prompt = ready ? result.prompts?.[language] || '' : '';
@@ -129,14 +135,14 @@ export default function SummaryContractPanel({ domainKey, initialSource = '', in
 
   return (
     <section className="summary-contract" aria-labelledby={`${id}-heading`}>
-      <h4 id={`${id}-heading`}>이번 원문의 조건 충돌 확인</h4>
-      <p>아래 기존 선호 지침과 별도로, 이번 원문에서 꼭 남길 내용과 분량을 확인합니다. 조건 확인은 AI를 호출하지 않으며 입력 내용과 결과를 자동 저장하지 않습니다.</p>
-      <form onSubmit={inspect}>
+      <h4 id={`${id}-heading`}>{reuseLanguage ? '저장한 요약 기준으로 새 원문 확인' : '이번 원문의 조건 충돌 확인'}</h4>
+      <p>{reuseLanguage ? '저장된 분량·표현 방식·요약 초점을 불러왔습니다. 이번 원문에서 꼭 남길 문장을 고르면 분량과 함께 확인합니다. 검사에는 모델 호출이 없으며 원문은 자동 저장하지 않습니다.' : '아래 기존 선호 지침과 별도로, 이번 원문에서 꼭 남길 내용과 분량을 확인합니다. 조건 확인은 AI를 호출하지 않으며 입력 내용과 결과를 자동 저장하지 않습니다.'}</p>
+      <form onSubmit={event => { event.preventDefault(); if (!busy && (!reuseLanguage || error)) inspect(); }}>
         <label htmlFor={`${id}-source`}>이번에 요약할 원문</label>
         <textarea id={`${id}-source`} className="summary-contract-source" value={source} rows={5}
           aria-invalid={sourceTooLong} aria-describedby={`${id}-source-help ${id}-source-count`}
           onChange={(event) => changeSource(event.target.value)} />
-        <p id={`${id}-source-help`} className="summary-contract-help">비교에 쓴 원문으로 시작합니다. 다른 원문으로 바꾸면 남길 문장을 다시 고릅니다.</p>
+        <p id={`${id}-source-help`} className="summary-contract-help">{reuseLanguage ? '새 원문을 붙여 넣으세요. 이전 문서에서 고른 문장과 생략 허용은 가져오지 않습니다.' : '비교에 쓴 원문으로 시작합니다. 다른 원문으로 바꾸면 남길 문장을 다시 고릅니다.'}</p>
         <p id={`${id}-source-count`} className={sourceTooLong ? 'summary-contract-error' : 'summary-contract-help'} role={sourceTooLong ? 'alert' : undefined}>
           {sourceLength.toLocaleString('ko-KR')} / {MAX_SOURCE_CHARS.toLocaleString('ko-KR')}자 · 공백 포함, 유니코드 문자 기준입니다. 조합형 이모지는 여러 글자로 셀 수 있습니다.
           {sourceTooLong && ' · 원문은 12,000자까지 확인할 수 있습니다. 붙여 넣은 내용은 그대로 유지했으니 직접 줄이거나 나눠 주세요.'}
@@ -165,7 +171,7 @@ export default function SummaryContractPanel({ domainKey, initialSource = '', in
           {topicTooLong && ' · 요약 초점을 직접 줄여 주세요. 입력한 내용은 자르지 않았습니다.'}
         </p>
         {sentences.length > 0 ? (
-          <details className="summary-contract-sentences">
+          <details className="summary-contract-sentences" open={reuseLanguage ? true : undefined}>
             <summary>꼭 남길 내용이 있는 원문 문장 고르기 · {required.length}개 선택</summary>
             <p className="summary-contract-help">최대 8개입니다. 선택한 문장 속 내용을 우선 보존하도록 요청합니다. 문장 구분과 의미상 압축 가능 여부는 완벽히 판별하지 못합니다.</p>
             <div className="summary-contract-sentence-list">
@@ -179,7 +185,7 @@ export default function SummaryContractPanel({ domainKey, initialSource = '', in
               ))}
             </div>
           </details>
-        ) : <p className="summary-contract-help">조건 확인을 누르면 원문 문장을 골라 보존 요청을 추가할 수 있습니다.</p>}
+        ) : !reuseLanguage && <p className="summary-contract-help">조건 확인을 누르면 원문 문장을 골라 보존 요청을 추가할 수 있습니다.</p>}
         {conflict && (
           <div className="summary-contract-conflict">
             <p role="alert">{conflict.message}</p>
@@ -193,12 +199,13 @@ export default function SummaryContractPanel({ domainKey, initialSource = '', in
                 </label>
               ))}
             </fieldset>
-            {!resolution && <p className="summary-contract-help">처리 방법을 고르고 다시 조건을 확인해 주세요. 지침은 아직 만들지 않았습니다.</p>}
+            {!resolution && <p className="summary-contract-help">{reuseLanguage ? '이번 원문에 적용할 처리 방법을 선택해 주세요.' : '처리 방법을 고르고 다시 조건을 확인해 주세요. 지침은 아직 만들지 않았습니다.'}</p>}
           </div>
         )}
-        <button className="prompt-reset-button" type="submit" disabled={busy || !source.trim() || sourceTooLong || topicTooLong || !length || !wording || (Boolean(conflict) && !resolution)}>
+        {(!reuseLanguage || error) && <button className="prompt-reset-button" type="submit" disabled={busy || !source.trim() || sourceTooLong || topicTooLong || !length || !wording || (Boolean(conflict) && !resolution)}>
           {busy ? '조건 확인 중…' : '조건 확인'}
-        </button>
+        </button>}
+        {reuseLanguage && busy && <p role="status">조건 확인 중…</p>}
       </form>
       {error && <p className="summary-contract-error" role="alert">{error}</p>}
       {result?.notices?.length > 0 && <ul className="summary-contract-notices">{result.notices.map((notice, index) => <li key={index}>{notice}</li>)}</ul>}
@@ -228,7 +235,7 @@ export default function SummaryContractPanel({ domainKey, initialSource = '', in
             </button>
           </div>
           <p className="summary-contract-help">재사용 지침에는 원문과 선택 문장을 넣지 않습니다. ‘함께 복사’에는 이번 원문과 남길 내용이 포함됩니다.</p>
-          <p className="summary-contract-help">아래 저장은 방금 확인한 조건의 재사용 지침에 적용됩니다. 새 원문의 남길 내용과 분량 충돌은 다시 확인해 주세요.</p>
+          <p className="summary-contract-help">저장하면 다음 원문에서도 이번에 적용한 분량·표현 방식·요약 초점으로 시작합니다. 꼭 남길 문장과 일부 생략 허용은 원문마다 다시 고릅니다.</p>
           <SavePreferencePanel domainKey={domainKey} prompt={prompt} user={user} signupOpen={signupOpen}
             onLogin={onLogin} onOpenLibrary={onOpenLibrary} titleInputId={`${id}-save-title`}
             initialTitle="조건을 확인한 요약 방식" />

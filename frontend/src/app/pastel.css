@@ -1,0 +1,117 @@
+/* Work screens follow the landing page. The deck and navigation keep their own styles. */
+.is-flow-open :is(.comparison-section, .summary-notice, .coding-flow) {
+  background: transparent;
+  color: var(--cp-ink);
+}
+.is-flow-open :is(.personal-space, .template-card, .auth-embedded, .coding-workflow,
+  .preference-list > li, .coding-choice-surface, .coding-next-bar, .team-invitation) {
+  color: var(--cp-ink);
+  border-color: var(--cp-line);
+  background: var(--cp-surface);
+  box-shadow: var(--cp-shadow);
+}
+.is-flow-open :is(.comparison-heading h2, .summary-notice h2, .comparison-question h3,
+  .prompt-result h3, .task-input-label, .coding-flow-header h2) {
+  color: var(--cp-ink);
+}
+.is-flow-open :is(.back-button, .comparison-heading > p:last-child) { color: var(--cp-muted); }
+.is-flow-open :is(.back-button:hover, .question-eyebrow) { color: var(--cp-accent); }
+.is-flow-open :is(.comparison-heading .eyebrow, .coding-flow-tag) {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: .3rem .72rem;
+  border: 1px solid var(--cp-line);
+  border-radius: 999px;
+  background: white;
+  color: var(--cp-muted);
+  font-size: .7rem;
+  letter-spacing: .1em;
+  font-weight: 800;
+}
+.is-flow-open .comparison-section:not(.preference-comparison) .comparison-heading { margin: 1.6rem 0; }
+.is-flow-open .comparison-section:not(.preference-comparison) .comparison-heading h2,
+.is-flow-open .summary-notice h2 {
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  letter-spacing: -.055em;
+  line-height: 1.2;
+}
+
+/* Account, team, saved prompts, and meeting workspace. */
+.is-flow-open .comparison-inner > .ws-step, #auth-section .comparison-inner {
+  margin-top: 1.35rem;
+  padding: clamp(1rem, 2.5vw, 1.65rem);
+  background: white;
+  border: 1px solid var(--cp-line);
+  border-radius: 1.15rem;
+  box-shadow: var(--cp-shadow);
+}
+#auth-section .comparison-inner { max-width: 32rem; }
+.is-flow-open .space-sidebar { background: #f7f8fa; }
+.is-flow-open .space-sidebar .chosen { background: var(--cp-sky); color: var(--cp-ink); font-weight: 700; }
+.is-flow-open :is(.space-import, .minute-preview, .coding-work-preview, .coding-workflow textarea[readonly]) {
+  background: var(--cp-code);
+  border-color: var(--cp-line);
+}
+.is-flow-open :is(.minute-reader fieldset, .minute-reader details, .coding-work-card,
+  .workflow-guide li, .template-toolbar, .preference-toolbar, .coding-stepper button) {
+  border-color: var(--cp-line);
+}
+.is-flow-open :is(.minute-full-source summary, .meeting-digest section h5, .team-minutes h4, .team-minutes legend) {
+  color: var(--cp-accent);
+}
+.is-flow-open .coding-flow {
+  --lavender: var(--cp-lilac);
+  --mint: var(--cp-mint);
+  --peach: var(--cp-peach);
+  --blue: var(--cp-sky);
+}
+.is-flow-open .coding-stepper { background: var(--cp-canvas); }
+.is-flow-open :is(.prompt-box, .coding-existing-code pre, .coding-example-card pre, .coding-workflow pre) {
+  background: var(--cp-panel);
+  color: #e5eaf5;
+  border-color: var(--cp-panel);
+}
+.is-flow-open :is(input:not([type=checkbox],[type=radio],[type=file],[type=range]), select, textarea):not(:focus):not([aria-invalid=true]) {
+  border-color: var(--cp-line);
+  color: var(--cp-ink);
+}
+.is-flow-open :is(button, a, summary, input, textarea, select):focus-visible {
+  outline: 3px solid var(--cp-accent);
+  outline-offset: 2px;
+}
+.is-flow-open { accent-color: var(--cp-accent); }
+
+/* Buttons have one action colour. Keep warning and error actions distinct. */
+.is-flow-open :is(.prompt-reset-button, .ws-small-button, .space-secondary,
+  .space-content label.space-file, .coding-secondary-button,
+  .minute-reference, .minute-row):not(.ws-danger) {
+  color: var(--cp-ink);
+  background: white;
+  border-color: var(--cp-line);
+}
+.is-flow-open :is(.prompt-reset-button, .ws-small-button, .space-secondary,
+  .coding-secondary-button):not(.ws-danger):hover:enabled,
+.is-flow-open :is(.preference-list li.is-selected, .coding-stepper button[aria-current=step],
+  .coding-work-tabs button[aria-pressed=true], .language-switch button[aria-pressed=true],
+  .prompt-language-switch button.is-active, .coding-work-selected) {
+  color: var(--cp-ink);
+  border-color: var(--cp-line);
+  background: var(--cp-sky);
+  outline-color: var(--cp-accent);
+}
+.is-flow-open :is(.primary-button,
+  .prompt-copy-button, .task-start-button, .coding-primary-button, .space-primary, .meeting-cite[aria-pressed=true]) {
+  color: white;
+  border-color: var(--cp-primary);
+  background: var(--cp-primary);
+}
+.is-flow-open :is(.primary-button,
+  .prompt-copy-button, .task-start-button, .coding-primary-button, .space-primary):enabled:hover {
+  background: var(--cp-primary-hover);
+  color: white;
+}
+.is-flow-open :is(.prompt-copy-button, .task-start-button, .coding-primary-button, .space-primary):disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}

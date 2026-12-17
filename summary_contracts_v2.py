@@ -6,7 +6,7 @@ import yaml
 import summary_contracts as legacy
 from engine.domain_loader import load_domain
 from engine.generator import build_final_prompt
-from summary_input_policy import input_policy, validate_summary_source
+from summary_input_policy import MAX_TOPIC_CHARS, input_policy, validate_summary_source
 
 
 @lru_cache(maxsize=1)
@@ -20,17 +20,57 @@ def _bounds(domain, length):
             "max_sentences": target.get("max_sentences")}
 
 
-def build_contract_prompt(domain_key, profile, resolution, language):
-    domain = load_domain(legacy.DOMAIN_PATHS[domain_key])
-    base = build_final_prompt(domain, profile, language=None if language == "ko" else language)
+def _contract_rules(resolution, language):
     copy = legacy._copy()[language]
     extra = _copy()[language]
     rules = "\n".join(f"- {rule}" for rule in [*copy["rules"], extra["extraction_rule"]])
     policy = extra["shorten"] if resolution == "shorten" else copy["policies"][resolution]
-    return f"{base}\n\n{copy['heading']}\n{rules}\n- {policy}"
+    return f"{copy['heading']}\n{rules}\n- {policy}"
 
 
-def prepare_summary_contract(body):
+def build_contract_prompt(domain_key, profile, resolution, language):
+    domain = load_domain(legacy.DOMAIN_PATHS[domain_key])
+    base = build_final_prompt(domain, profile, language=None if language == "ko" else language)
+    return f"{base}\n\n{_contract_rules(resolution, language)}"
+
+
+@lru_cache(maxsize=4)
+def _saved_profile_templates(domain_key, language):
+    domain = load_domain(legacy.DOMAIN_PATHS[domain_key])
+    translation = None if language == "ko" else language
+    marker = "{summary_topic}"
+    templates = []
+    for length in domain.axis("length").values:
+        for wording in domain.axis("extractiveness").values:
+            profile = {"length": length.value, "extractiveness": wording.value}
+            plain = build_final_prompt(domain, profile, language=translation)
+            focused = build_final_prompt(domain, {**profile, "topic": marker}, language=translation)
+            before, after = focused.split(marker)
+            templates.append((profile, plain, before, after))
+    return templates
+
+
+def saved_summary_settings(domain_key, prompt):
+    """Recover only settings present in the entire canonical saved text, including older saves."""
+    if domain_key not in legacy.DOMAIN_PATHS:
+        return None
+    for language in ("ko", "en"):
+        for resolution in ("preserve", *legacy.RESOLUTIONS, "shorten"):
+            suffix = "\n\n" + _contract_rules(resolution, language)
+            if not prompt.endswith(suffix):
+                continue
+            base = prompt[:-len(suffix)]
+            for profile, plain, before, after in _saved_profile_templates(domain_key, language):
+                if base == plain:
+                    return {"profile": {**profile, "topic": ""}, "language": language}
+                if base.startswith(before) and base.endswith(after):
+                    topic = base[len(before):len(base) - len(after)]
+                    if 0 < len(topic) <= MAX_TOPIC_CHARS and topic == topic.strip() and base == before + topic + after:
+                        return {"profile": {**profile, "topic": topic}, "language": language}
+    return None
+
+
+def prepare_summary_contract(body, *, source_candidates=None):
     if not isinstance(body, dict):
         raise ValueError("요약 조건 요청은 객체여야 합니다.")
     # Apply exactly the same raw-input counting policy as the session endpoint.
@@ -39,7 +79,7 @@ def prepare_summary_contract(body):
     if resolution is not None and resolution not in (*legacy.RESOLUTIONS, "shorten"):
         raise ValueError("조건 충돌 처리 방식을 다시 선택해 주세요.")
     # Reuse v1's strict domain/profile/passage validation without changing its bytes.
-    result = legacy.prepare_summary_contract({**body, "resolution": None})
+    result = legacy.prepare_summary_contract({**body, "resolution": None}, source_candidates=source_candidates)
     original = result["original_profile"]
     domain_key = body["domainKey"]
     domain = load_domain(legacy.DOMAIN_PATHS[domain_key])

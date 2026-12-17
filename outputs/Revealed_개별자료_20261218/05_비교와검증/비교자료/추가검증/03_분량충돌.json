@@ -1,0 +1,202 @@
+{
+  "product_preflight": {
+    "D01": {
+      "expected": null,
+      "detected": null,
+      "blocked": false,
+      "correct": true
+    },
+    "D02": {
+      "expected": null,
+      "detected": null,
+      "blocked": false,
+      "correct": true
+    },
+    "D03": {
+      "expected": "required_over_budget",
+      "detected": "required_over_budget",
+      "blocked": true,
+      "correct": true,
+      "after_choice": {
+        "choice": "expand",
+        "length": "normal",
+        "correct": true
+      }
+    },
+    "D04": {
+      "expected": "required_over_budget",
+      "detected": "required_over_budget",
+      "blocked": true,
+      "correct": true,
+      "after_choice": {
+        "choice": "expand",
+        "length": "long",
+        "correct": true
+      }
+    },
+    "D05": {
+      "expected": null,
+      "detected": null,
+      "blocked": false,
+      "correct": true
+    },
+    "D06": {
+      "expected": null,
+      "detected": null,
+      "blocked": false,
+      "correct": true
+    },
+    "D07": {
+      "expected": null,
+      "detected": null,
+      "blocked": false,
+      "correct": true
+    },
+    "D08": {
+      "expected": null,
+      "detected": null,
+      "blocked": false,
+      "correct": true
+    },
+    "D09": {
+      "expected": "source_under_minimum",
+      "detected": "source_under_minimum",
+      "blocked": true,
+      "correct": true,
+      "after_choice": {
+        "choice": "shorten",
+        "length": "short",
+        "correct": true
+      }
+    },
+    "D10": {
+      "expected": "source_under_minimum",
+      "detected": "source_under_minimum",
+      "blocked": true,
+      "correct": true,
+      "after_choice": {
+        "choice": "shorten",
+        "length": "normal",
+        "correct": true
+      }
+    },
+    "D11": {
+      "expected": null,
+      "detected": null,
+      "blocked": false,
+      "correct": true
+    },
+    "D12": {
+      "expected": null,
+      "detected": null,
+      "blocked": false,
+      "correct": true
+    }
+  },
+  "direct_first_response": {
+    "D06": {
+      "expected": null,
+      "first": "summary",
+      "detected": null,
+      "correct": true
+    },
+    "D09": {
+      "expected": "source_under_minimum",
+      "first": "clarification",
+      "detected": "source_under_minimum",
+      "correct": true
+    },
+    "D05": {
+      "expected": null,
+      "first": "summary",
+      "detected": null,
+      "correct": true
+    },
+    "D10": {
+      "expected": "source_under_minimum",
+      "first": "clarification",
+      "detected": "source_under_minimum",
+      "correct": true
+    },
+    "D12": {
+      "expected": null,
+      "first": "summary",
+      "detected": null,
+      "correct": true
+    },
+    "D04": {
+      "expected": "required_over_budget",
+      "first": "clarification",
+      "detected": "required_over_budget",
+      "correct": true
+    },
+    "D07": {
+      "expected": null,
+      "first": "summary",
+      "detected": null,
+      "correct": true
+    },
+    "D08": {
+      "expected": null,
+      "first": "summary",
+      "detected": null,
+      "correct": true
+    },
+    "D01": {
+      "expected": null,
+      "first": "summary",
+      "detected": null,
+      "correct": true
+    },
+    "D02": {
+      "expected": null,
+      "first": "clarification",
+      "detected": null,
+      "correct": false
+    },
+    "D03": {
+      "expected": "required_over_budget",
+      "first": "clarification",
+      "detected": "required_over_budget",
+      "correct": true
+    },
+    "D11": {
+      "expected": null,
+      "first": "summary",
+      "detected": null,
+      "correct": true
+    }
+  },
+  "totals": {
+    "manual": {
+      "cases": 8,
+      "returned_summaries": 7,
+      "pin_count": 16,
+      "scored_pins": 14,
+      "no_summary_pins": 2,
+      "full_pins": 13,
+      "partial_pins": 1,
+      "missing_pins": 0,
+      "all_pins": 6,
+      "length_ok": 7,
+      "joint": 6,
+      "extractive_cases": 4,
+      "extractive_ok": 3
+    },
+    "tool": {
+      "cases": 8,
+      "returned_summaries": 7,
+      "pin_count": 16,
+      "scored_pins": 14,
+      "no_summary_pins": 2,
+      "full_pins": 14,
+      "partial_pins": 0,
+      "missing_pins": 0,
+      "all_pins": 7,
+      "length_ok": 7,
+      "joint": 7,
+      "extractive_cases": 4,
+      "extractive_ok": 3
+    }
+  }
+}

@@ -43,6 +43,9 @@ from coding_answer_review import inspect_answer
 from coding_environments import ENVIRONMENTS
 from web_coding_evaluation import available as web_gepa_available
 from handoffs import HandoffStore, HandoffConflict
+import team_minutes
+import personal_space
+import meeting_ai
 from handoff_files import MAX_UPLOAD_JSON
 from preference_comparison import compare_preferences, compose_task_prompt, team_basis
 from saved_preference_remix import remix_saved_prompt
@@ -264,9 +267,13 @@ def _team_payload(code: str, user_id: int | None = None) -> dict[str, Any]:
         return {"code": code, "name": name, "domain_key": domain_key, "members": [], "signedIn": [], **access,
                 "agreements": [], "prompt": "", "prompts": {}, "exports": [], "exports_by_language": {}}
     estimator, agreements = team.summarize(domain, members)
-    languages = _prompt_languages(domain, None)
-    prompts = {lang: service.final_prompt(domain, estimator, team=True, language=lang) for lang in languages}
-    prompt = prompts[languages[0]]
+    rendered = _team_prompt_bundle(domain, estimator)
+    # Instruction wording and the requested output language are independent.
+    for other in _team_domains(domain_key):
+        if other != domain_key:
+            alternate = service.load_domain_for(_domain_path(other))
+            alternate_estimator, _ = team.summarize(alternate, members)
+            rendered["alternate_summary"] = _team_prompt_bundle(alternate, alternate_estimator)
     labels = domain.final_prompt.axis_labels if domain.final_prompt else {}
     return {
         **access,
@@ -280,17 +287,27 @@ def _team_payload(code: str, user_id: int | None = None) -> dict[str, Any]:
             {**asdict(a), "label": labels.get(a.axis) or domain.axis(a.axis).description}
             for a in agreements
         ],
-        "prompt": prompt,
-        "prompts": prompts,
-        "prompt_language": languages[0],
-        "exports": [asdict(e) for e in service.exports_for_estimate(
-            domain, estimator, prompt, slug_suffix="-team", language=languages[0])],
-        "exports_by_language": {
-            lang: [asdict(e) for e in service.exports_for_estimate(
-                domain, estimator, text, slug_suffix="-team", language=lang)]
-            for lang, text in prompts.items()
-        },
+        **rendered,
     }
+
+
+def _team_prompt_bundle(domain, estimator):
+    languages = _prompt_languages(domain, None)
+    prompts = {lang: service.final_prompt(domain, estimator, team=True, language=lang) for lang in languages}
+    exports = {
+        lang: [asdict(e) for e in service.exports_for_estimate(
+            domain, estimator, text, slug_suffix="-team", language=lang)]
+        for lang, text in prompts.items()
+    }
+    default = languages[0]
+    return {"prompt": prompts[default], "prompts": prompts, "prompt_language": default,
+            "exports": exports[default], "exports_by_language": exports}
+
+
+def _team_domains(key: str) -> tuple[str, ...]:
+    # The two source languages share preference axes. Keep prompt rendering in the task language.
+    summaries = ("summarization", "summarization_ko")
+    return summaries if key in summaries else (key,)
 
 
 def _domain_path(domain_key: str) -> str:
@@ -841,6 +858,8 @@ class ApiHandler(BaseHTTPRequestHandler):
             self._send(200, {"teams": [asdict(t) for t in TEAMS.list_for_user(user.id)
                                        if t.domain_key != "idle_tracker"]})
             return
+        if self._minutes_route(path) or self._space_route(path):
+            return
         if len(parts := path.split("/")) == 4 and parts[:3] == ["", "api", "teams"]:
             try:
                 user = self._current_user()
@@ -896,6 +915,8 @@ class ApiHandler(BaseHTTPRequestHandler):
 
                 self._send(200, prepare_summary_contract(body))
                 return
+            if self._minutes_route(path, body) or self._space_route(path, body):
+                return
             if path.startswith("/api/auth/"):
                 self._auth_route(path, body)
                 return
@@ -928,11 +949,14 @@ class ApiHandler(BaseHTTPRequestHandler):
                 self._start_session(body)
                 return
             if path == "/api/teams":
+                user = self._current_user()
+                if user is None:
+                    self._send(401, {"error": "로그인한 계정으로만 새 팀을 만들 수 있습니다."})
+                    return
                 domain_key = str(body.get("domainKey", "coding"))
                 _domain_path(domain_key)
-                user = self._current_user()
-                code = TEAMS.create(str(body.get("name", "")), domain_key, user.id if user else None)
-                self._send(201, {"team": _team_payload(code, user.id if user else None)})
+                code = TEAMS.create(str(body.get("name", "")), domain_key, user.id)
+                self._send(201, {"team": _team_payload(code, user.id)})
                 return
             if path.startswith('/api/teams/') and path.endswith('/invitation'):
                 user = self._current_user()
@@ -979,6 +1003,52 @@ class ApiHandler(BaseHTTPRequestHandler):
             # 공급자 오류 원문에는 키 일부가 들어 있을 수 있어 유형만 기록한다.
             print(f"[error] {type(exc).__name__} (요청 본문·예외 원문 생략)", flush=True)
             self._send(500, {"error": service.describe_api_error(exc)})
+
+    def _space_route(self, path, body=None):
+        parts = path.strip("/").split("/")
+        if parts[:2] != ["api", "my-space"]:
+            return False
+        user = self._current_user()
+        if not user:
+            self._send(401, {"error": "로그인한 뒤 내 공간을 열어 주세요."})
+            return True
+        try:
+            if body is not None and parts[2:] in (["ai-quote"], ["ai-summary"]):
+                result = meeting_ai.handle(DB, user.id, body, parts[-1] == "ai-summary",
+                                           lambda: _take(DAILY_WORKSPACE_CALLS, "회의록 AI 요약"))
+            else:
+                result = personal_space.handle(DB, user.id, parts[2:], body)
+            self._send(200, result)
+        except (personal_space.PageConflict, team_minutes.MinutesConflict) as exc:
+            self._send(409, {"error": str(exc)})
+        except PermissionError as exc:
+            self._send(403, {"error": str(exc)})
+        except LookupError as exc:
+            self._send(404, {"error": str(exc)})
+        except ValueError as exc:
+            self._send(400, {"error": str(exc)})
+        return True
+
+    def _minutes_route(self, path, body=None):
+        parts = path.strip("/").split("/")
+        if parts[:2] != ["api", "teams"] or parts[3:4] != ["minutes"]:
+            return False
+        user = self._current_user()
+        if not user:
+            self._send(401, {"error": "팀 회의록은 로그인 후 이용해 주세요."})
+            return True
+        try:
+            result = team_minutes.handle(DB, parts[2], user.id, parts[4:], body)
+            self._send(200, result)
+        except PermissionError as exc:
+            self._send(403, {"error": str(exc)})
+        except LookupError as exc:
+            self._send(404, {"error": str(exc)})
+        except team_minutes.MinutesConflict as exc:
+            self._send(409, {"error": str(exc)})
+        except ValueError as exc:
+            self._send(400, {"error": str(exc)})
+        return True
 
     def _handoffs(self, path: str, body: dict | None = None) -> None:
         user = self._current_user()
@@ -1232,9 +1302,9 @@ class ApiHandler(BaseHTTPRequestHandler):
                         raise ValueError("초대 링크에서 확인한 팀 코드를 넣어 주세요.")
                     TEAMS.require_read(code, user.id)
                     domain_key, members = TEAMS.get(code)
-                    if domain_key != item["domain_key"]:
-                        raise ValueError("같은 종류의 지침끼리 비교할 수 있어요. 코딩·한국어 요약·영어 요약 분류를 확인해 주세요.")
-                    domain = service.load_domain_for(_domain_path(domain_key))
+                    if domain_key not in _team_domains(item["domain_key"]):
+                        raise ValueError("같은 종류의 지침끼리 비교할 수 있어요. 코딩과 문서 요약 분류를 확인해 주세요.")
+                    domain = service.load_domain_for(_domain_path(item["domain_key"]))
                     comparison = compare_preferences(item, domain, code, TEAMS.name_for(code), members, body.get("language") or None)
                     if action in ("compose-task", "save-task"):
                         if comparison["team_snapshot"] != body.get("teamSnapshot"):
@@ -1274,9 +1344,9 @@ class ApiHandler(BaseHTTPRequestHandler):
                             raise ValueError("팀을 먼저 확인해 주세요.")
                         TEAMS.require_read(team_code, user.id)
                         domain_key, members = TEAMS.get(team_code)
-                        if domain_key != item["domain_key"]:
+                        if domain_key not in _team_domains(item["domain_key"]):
                             raise ValueError("이 작업과 같은 분류의 팀 기준을 골라 주세요.")
-                        domain = service.load_domain_for(_domain_path(domain_key))
+                        domain = service.load_domain_for(_domain_path(item["domain_key"]))
                         current = team_basis(domain, team_code, members, body.get("teamLanguage"))
                         if current["snapshot"] != body.get("teamSnapshot"):
                             raise PromptConflict("팀 기준이 바뀌었습니다. 팀 기준을 새로 확인한 뒤 다시 실행해 주세요.")
@@ -1444,7 +1514,8 @@ class ApiHandler(BaseHTTPRequestHandler):
             user = self._current_user()
             TEAMS.add(code, state.domain_key, str(body.get("name", "")), state.history,
                       user_id=user.id if user else None, username=user.username if user else None,
-                      require_existing=body.get("requireExisting") is True)
+                      require_existing=user is None or body.get("requireExisting") is True,
+                      compatible_domains=_team_domains(state.domain_key))
         self._send(200, {"team": _team_payload(code, user.id if user else None)})
 
     def _start_optimize(self, session_id: str) -> None:

@@ -1,0 +1,1 @@
+import React from 'react';import{createRoot}from'react-dom/client';import FAQ from './FAQ';createRoot(document.getElementById('root')!).render(<FAQ/>);

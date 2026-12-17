@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-18",
+  "documents": [
+    {
+      "kind": "weekly",
+      "source": "docs/weekly_reports/2026-11-20/speaker-notes-v0.11.md",
+      "output": "output/pdf/Revealed_주간보고_발표대본_v0.11.pdf",
+      "pages": 4,
+      "copies": [
+        "outputs/Revealed_최종제출_준비본_2026-11-18/Revealed_주간보고_발표대본_v0.11.pdf",
+        "outputs/Revealed_설계서_v1.2_WBS_v3.3/Revealed_주간보고_발표대본_v0.11.pdf"
+      ],
+      "sha256": "183f24517ac2ce210199351087d7ac3fe918dff7ac33613c308fa79b9fe47a04",
+      "weekly_report_sha256_unchanged": "03a3f6d044875ff206ecf9984aa70ba1bdfe87f2d9799f007e3b8c9ddcb79239",
+      "paid_model_api_calls": 0,
+      "visual_review": "completed",
+      "source_sha256": "6ff3109a1d7e8938a0fdc10aa4c9b3cc299fe2ed48c85ac8042c6ef15a412db0",
+      "pages_and_figures_verified": true,
+      "within_page_bounds": true,
+      "copy_hashes_match": true,
+      "local_source_links_valid": true,
+      "rendered_pages": 4
+    },
+    {
+      "kind": "overview",
+      "source": "docs/final/2026-11-18/project-overview-v1.0.md",
+      "output": "output/pdf/Revealed_프로젝트소개_최종목표_v1.0.pdf",
+      "pages": 5,
+      "copies": [
+        "outputs/Revealed_최종제출_준비본_2026-11-18/Revealed_프로젝트소개_최종목표_v1.0.pdf",
+        "outputs/Revealed_설계서_v1.2_WBS_v3.3/Revealed_프로젝트소개_최종목표_v1.0.pdf"
+      ],
+      "sha256": "b5751e0a7848e53b6584137984dbf171168a90032f0c8ea8be785c982cf9178c",
+      "weekly_report_sha256_unchanged": "03a3f6d044875ff206ecf9984aa70ba1bdfe87f2d9799f007e3b8c9ddcb79239",
+      "paid_model_api_calls": 0,
+      "visual_review": "completed",
+      "source_sha256": "e6dc3255c0701096d1f4c53dac2e29a8bd52942c73d64e7afaf1e8df398d30fc",
+      "pages_and_figures_verified": true,
+      "within_page_bounds": true,
+      "copy_hashes_match": true,
+      "local_source_links_valid": true,
+      "rendered_pages": 5
+    }
+  ],
+  "paid_model_api_calls": 0,
+  "new_product_or_model_validation": false,
+  "original_weekly_pdf_preserved": true
+}

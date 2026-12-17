@@ -27,14 +27,14 @@ const scenes = [
 ];
 
 // 앞에 보이는 핵심 카테고리. 타깃("AI 를 매일 쓰는 작은 개발팀")이 반복하는 일에
-// 맞춘 시작점이다. 팀 업무는 인수인계로 이어지며 별도 선호 추정 분야가 아니다.
+// 맞춘 시작점이다. 회의록은 저장한 팀 기준과 연결한다.
 const coreCategories = [
   {
     id: 'summary',
     number: '01',
     label: 'DOCUMENT',
     title: '문서 요약',
-    description: '영어·한국어 문서의 요약 길이와 표현을 비교합니다. 최대 8회 안에서 선택에 따라 자동으로 마쳐요.',
+    description: '영어·한국어 요약 예시를 비교해 나만의 지침을 만듭니다.',
     accent: 'blue',
   },
   {
@@ -42,20 +42,22 @@ const coreCategories = [
     number: '02',
     label: 'CODE',
     title: '코딩 도움',
-    description: 'AI 답변 방식과 React 코드 스타일 중 설정할 내용을 고르세요. 만든 지침은 다음 작업에도 쓸 수 있어요.',
+    description: '답변 형식과 React 코드 스타일을 설정합니다.',
     accent: 'purple', cta: 'AI 답변 방식 설정', actionDescription: '설명·주석·구성·출력',
     secondaryCta: 'React 코드 스타일 비교', secondaryDescription: '구성·스타일 관리·타입 작성',
   },
   {
-    id: 'teamWork', number: '03', label: 'TEAM WORK', title: '팀 업무 정리',
-    description: '작업 목적·진행 상황·남은 일과 사용한 프롬프트를 팀원에게 넘기고 이어서 진행합니다.',
-    accent: 'teal', cta: '작업 인수인계 시작하기',
+    id: 'minutes', number: '03', label: 'MEETINGS', title: '회의록',
+    description: '팀 기준으로 회의를 정리하고, 근거를 눌러 원문을 확인하세요.',
+    accent: 'teal', cta: '회의록 가져오기',
   },
 ];
 
 // 실험실: 엔진을 고치지 않고 붙는다는 확장성의 근거로 남겨 둔 카테고리.
 // 제품 검증 범위 밖이라 기본 화면에서는 숨긴다.
 const labCategories = [
+  { id: 'teamWork', number: 'L5', label: 'LAB · HANDOFF', title: '팀 업무 정리',
+    description: '진행 상황과 남은 일을 팀원에게 전달합니다.', accent: 'teal', cta: '작업 인수인계 시작하기' },
   {
     id: 'summaryHybrid',
     number: 'L1',
@@ -100,7 +102,7 @@ function StoryVisual({ type }) {
           <div className="story-mini-options">
           <div className="story-mini-option story-mini-blue">문서 요약</div>
           <div className="story-mini-option story-mini-purple">코딩 도움</div>
-          <div className="story-mini-option">팀 업무 정리</div>
+          <div className="story-mini-option">회의록</div>
         </div>
         <div className="story-visual-arrow" aria-hidden="true">↗</div>
       </div>
@@ -183,7 +185,7 @@ function IntroScene({ selectedCategory, onSelectCategory, onContinue, onReactCom
           <br />
           <em>내 방식에서 팀 기준</em>으로.
         </h1>
-        <p>예시를 골라 내 선호를 찾고, 팀원과 다른 항목을 확인해 이번 작업의 지침을 고르세요. 작업 맥락과 프롬프트를 함께 넘겨 다음 사람이 이어갈 수 있어요.</p>
+        <p>예시를 골라 내 선호를 찾고, 팀원과 다른 항목을 확인해 이번 작업의 지침을 고르세요. 회의록과 코딩 지침을 같은 팀에서 관리할 수 있어요.</p>
         {onOpenTeams && <button className="ws-small-button" type="button" onClick={onOpenTeams}>팀 만들기 · 초대로 참여</button>}
         {onOpenLibrary && <button className="ws-small-button" type="button" onClick={onOpenLibrary}>저장한 내 선호 다시 쓰기</button>}
       </div>
@@ -203,7 +205,7 @@ function IntroScene({ selectedCategory, onSelectCategory, onContinue, onReactCom
           <button type="button" onClick={toggleLab} aria-expanded={showLab}>
             {showLab ? '핵심 카테고리만 보기' : `실험실 카테고리 보기 (${labCategories.length})`}
           </button>
-          <span>실험실은 같은 엔진에 도메인 정의만 더해 붙인 카테고리입니다. 품질은 검증 전입니다.</span>
+          <span>인수인계 등 확장 기능을 미리 체험할 수 있습니다.</span>
         </div>
       </div>
     </motion.article>
@@ -225,7 +227,12 @@ function ScrollStory({ selectedCategory, onSelectCategory, onContinue, onReactCo
   };
 
   useEffect(() => {
+    const scrollableIntro = () => {
+      const scene = document.querySelector('.narrative-intro-scene');
+      return activeScene === 0 && scene && scene.scrollHeight > scene.clientHeight + 1;
+    };
     const handleWheel = (event) => {
+      if (scrollableIntro()) return;
       event.preventDefault();
       if (wheelLock.current || Math.abs(event.deltaY) < 12) return;
 
@@ -237,7 +244,7 @@ function ScrollStory({ selectedCategory, onSelectCategory, onContinue, onReactCo
     };
 
     const handleKeyDown = (event) => {
-      if (event.defaultPrevented || event.target.closest('button, input, textarea, select, [contenteditable], .category-deck')) return;
+      if (scrollableIntro() || event.defaultPrevented || event.target.closest('button, input, textarea, select, [contenteditable], .category-deck')) return;
       if (['ArrowDown', 'PageDown', ' ', 'ArrowRight'].includes(event.key)) {
         event.preventDefault();
         moveScene(activeScene + 1);
@@ -249,7 +256,7 @@ function ScrollStory({ selectedCategory, onSelectCategory, onContinue, onReactCo
     };
 
     const handleTouchStart = (event) => {
-      if (event.target.closest('.narrative-category-stage')) {
+      if (scrollableIntro() || event.target.closest('.narrative-category-stage')) {
         touchStartY.current = null;
         return;
       }

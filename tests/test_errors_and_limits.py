@@ -46,6 +46,15 @@ def test_api_errors_are_classified_without_the_raw_message(mro, expected) -> Non
     assert "sk-" not in message and LEAK not in message
 
 
+@pytest.mark.parametrize("status, expected", [(401, "인증 실패"), (400, "요청 오류")])
+def test_provider_http_status_disambiguates_bad_request(status, expected) -> None:
+    error = _exc("BadRequestError")
+    error.status_code = status
+    message = service.describe_api_error(error)
+    assert message.startswith(expected)
+    assert "sk-" not in message and LEAK not in message
+
+
 def test_coding_quality_failure_is_not_reported_as_an_unknown_model_error() -> None:
     message = service.describe_api_error(service.CodingCandidateQualityError("B", ["타입 추론 조건 위반"]))
     assert message.startswith("코드 검사 실패")

@@ -1,0 +1,50 @@
+{
+  "common": {
+    "complete_target": 2,
+    "any_target": 11,
+    "verbatim": 0,
+    "flagged_summaries": 0,
+    "flagged_claims": 0,
+    "word_range": [
+      52,
+      60
+    ],
+    "mean_words": 55.5,
+    "target": {
+      "hits": 16,
+      "n": 44,
+      "people_macro": 0.38229166666666664,
+      "articles": 16
+    },
+    "other": {
+      "hits": 60,
+      "n": 124,
+      "people_macro": 0.5381854256854257,
+      "articles": 16
+    }
+  },
+  "pinned": {
+    "complete_target": 15,
+    "any_target": 16,
+    "verbatim": 0,
+    "flagged_summaries": 0,
+    "flagged_claims": 0,
+    "word_range": [
+      53,
+      63
+    ],
+    "mean_words": 57.125,
+    "target": {
+      "hits": 43,
+      "n": 44,
+      "people_macro": 0.9791666666666666,
+      "articles": 16
+    },
+    "other": {
+      "hits": 59,
+      "n": 124,
+      "people_macro": 0.5208243145743146,
+      "articles": 16
+    }
+  }
+}

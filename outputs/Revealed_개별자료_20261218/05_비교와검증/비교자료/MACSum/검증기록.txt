@@ -1,0 +1,1 @@
+2026.11.10    benchmarks/summary_agent_pilot/results/2026-11-10/scores.json\n2026.11.10    benchmarks/summary_agent_revision/results/2026-11-10/scores.json\n2026.11.17    benchmarks/weekly_validation_2026_11_17/scores.json\n원 논문 https://aclanthology.org/2023.tacl-1.46/\n평가 방법과 해석은 02_비교기록과_출처.pdf 2쪽을 참조하세요.

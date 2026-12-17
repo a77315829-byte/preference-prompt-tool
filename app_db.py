@@ -209,6 +209,70 @@ MIGRATIONS: list[str] = [
     );
     CREATE INDEX coding_trials_owner ON coding_work_trials(owner_id, updated_at);
     """,
+    # 15: Explicitly saved private team minutes. Each source is an immutable snapshot.
+    """
+    CREATE TABLE team_minutes (
+        id TEXT PRIMARY KEY,
+        team_code TEXT NOT NULL REFERENCES teams(code) ON DELETE CASCADE,
+        title TEXT NOT NULL,
+        document_json TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX minutes_by_team ON team_minutes(team_code, created_at);
+    CREATE TABLE minute_summaries (
+        id INTEGER PRIMARY KEY,
+        minute_id TEXT NOT NULL REFERENCES team_minutes(id) ON DELETE CASCADE,
+        summary TEXT NOT NULL,
+        selection_json TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(minute_id, summary, selection_json)
+    );
+    """,
+    # 16: Account-owned writing pages. Team minutes retain their own access rules.
+    """
+    CREATE TABLE personal_pages (
+        id TEXT PRIMARY KEY,
+        owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        title TEXT NOT NULL,
+        body TEXT NOT NULL,
+        revision INTEGER NOT NULL DEFAULT 1,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX pages_by_owner ON personal_pages(owner_id, updated_at DESC);
+    """,
+    # 17: Personal meeting sources, their saved summaries and reusable import settings.
+    """
+    CREATE TABLE private_minutes (
+        id TEXT PRIMARY KEY, owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        title TEXT NOT NULL, document_json TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX private_minutes_owner ON private_minutes(owner_id,created_at);
+    CREATE TABLE private_minute_summaries (
+        id INTEGER PRIMARY KEY, minute_id TEXT NOT NULL REFERENCES private_minutes(id) ON DELETE CASCADE,
+        summary TEXT NOT NULL, selection_json TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(minute_id,summary,selection_json)
+    );
+    CREATE TABLE meeting_presets (
+        owner_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, settings_json TEXT NOT NULL
+    );
+    """,
+    # 18: Shared summary defaults for coding teams.
+    """
+    CREATE TABLE team_meeting_presets (
+        team_code TEXT PRIMARY KEY REFERENCES teams(code) ON DELETE CASCADE,
+        profile_json TEXT NOT NULL
+    );
+    """,
+    # 19: Scope the meeting cache to one team or one personal archive.
+    """
+    CREATE TABLE meeting_ai_results (
+        fingerprint TEXT PRIMARY KEY,
+        team_code TEXT REFERENCES teams(code) ON DELETE CASCADE,
+        owner_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+        result_json TEXT NOT NULL,
+        CHECK ((team_code IS NULL) != (owner_id IS NULL))
+    );
+    """,
 ]
 
 

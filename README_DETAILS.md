@@ -805,11 +805,10 @@ CORS 는 기본으로 닫혀 있다. React 화면은 Vite 프록시(`/api`)로 �
 평균한 확률로 가른다. 그래도 같거나 아무도 선호를 정하지 않은 축은 프롬프트에서 뺀다. 그 축에서
 선호를 정하지 않은 사람은 표를 던지지 않는다. 축마다 사람들이 어떻게 갈렸는지(모두 같음 / 합의
 필요 / 동률 / 아무도 정하지 않음)를 보여 준다. 팀 프롬프트도 도구별로 내보낸다(코딩이면 팀 공통
-Copilot·Cursor 파일). 역할 문구는 도메인 YAML 의 팀용 문구(`team_role` 등)를 쓴다. 저장하는 것은
-팀 코드·이름·선택 기록뿐이고 원문과 생성 결과는 저장하지 않는다. 앱 DB(`data/app.db`)에 남아
-재시작해도 유지되고, 30일 동안 아무도 참여하지 않은 팀은 지운다. 한 팀은 20명까지다.
-팀 결과는 상단 **팀 프롬프트** 메뉴(내 계정 화면에서도 연결)에서 비교 없이 다시 본다. 팀 코드만 있으면
-로그인 없이 열리고(`GET /api/teams/<코드>`), 로그인했으면 내 아이디로 참여한 팀을 카테고리별로 모아
+Copilot·Cursor 파일). 역할 문구는 도메인 YAML의 팀용 문구(`team_role` 등)를 쓴다. 비교 참여 기록에는 팀 코드·이름·선택이 남는다.
+로그인한 요약 팀의 **팀 회의록**에서는 원문·주소와 가져온 요약을 각각 명시적으로 저장한다. 현재 팀원만 접근할 수 있다. [문단 연결과 저장 범위](docs/system-design/team-minutes.md)
+앱 DB(`data/app.db`)는 재시작해도 유지된다. 장기 미참여 팀 정리는 비보호 팀에 적용한다. 한 팀은 20명까지다.
+팀 결과는 상단 **팀 기준 맞추기** 메뉴에서 다시 본다. 보호 팀 결과는 개설자·참여자에게 공개된다. 로그인하면 참여한 팀을 카테고리별로 모아
 보여 준다(`GET /api/teams`, 팀원 수와 마지막 참여 시각만).
 
 **템플릿** (React 상단 메뉴, `templates/library.yaml`, `template_library.py`): 핵심 카테고리별
@@ -1008,6 +1007,7 @@ rouge-score (독립 채점자)
 
 ## 참고
 
+- [기존 제출 논문 자료와 DigiCon-26 투고 검토](docs/research/README.md): 원본 보관, 논문별 검증 범위, 후보 주제와 고도화 계획 (2026-11-04).
 - MACSum: Controllable Summarization with Mixed Attributes (Zhang et al., TACL 2023)
 - GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning (Agrawal et al., ICLR 2026)
 

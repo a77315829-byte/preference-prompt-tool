@@ -4,10 +4,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-const {chromium} = require('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1110-778-0_26.1110.778.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright');
+const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1110-778-0_26.1110.778.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright');
 const ROOT = path.resolve(__dirname, '../../..');
-const BASE = 'http://127.0.0.1:18762';
-const RUN = path.join(ROOT, 'tmp/integration-20261112', process.argv[2] || 'browser-run1');
+const BASE = process.env.VERIFY_BASE || 'http://127.0.0.1:18762';
+const RUN = process.env.VERIFY_BROWSER_OUT || path.join(ROOT, 'tmp/integration-20261112', process.argv[2] || 'browser-run1');
 fs.mkdirSync(RUN, {recursive:true});
 const results = [], requests = [], pageErrors = [], blockedExternal = [];
 let browser, a, b, c, anonymous, pa, pb, stale, item, privateId, privateRevision, sharedId, sharedRevision, pref;
@@ -69,7 +69,7 @@ async function step(name, fn) {
   catch(e){results.push({name,pass:false,ms:Date.now()-start,error:e.message});throw e;}
 }
 async function context() {
-  const ctx=await browser.newContext({viewport:{width:1440,height:1100},locale:'ko-KR',acceptDownloads:true});
+  const ctx=await browser.newContext({viewport:{width:1440,height:1100},locale:'ko-KR',acceptDownloads:true,reducedMotion:'reduce'});
   ctx.setDefaultTimeout(15000);
   await ctx.route('**/*',route=>{
     const url=new URL(route.request().url());
@@ -81,7 +81,11 @@ async function context() {
 }
 
 async function main() {
-  browser=await chromium.launch({headless:true,executablePath:'C:/Users/Laptop_PC/AppData/Local/ms-playwright/chromium-1234/chrome-win64/chrome.exe'});
+  browser=await chromium.launch({
+    headless:true,
+    executablePath:process.env.CHROMIUM_PATH || 'C:/Users/Laptop_PC/AppData/Local/ms-playwright/chromium-1234/chrome-win64/chrome.exe',
+    args:['--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows'],
+  });
   a=await context();b=await context();c=await context();anonymous=await context();
   pa=await a.newPage();pb=await b.newPage();
   await step('01 offline health and two independent browser signups',async()=>{
@@ -191,7 +195,9 @@ async function main() {
   });
   await step('16 logout clears draft and API access; relogin restores saved version',async()=>{
     await pb.locator('#handoff-remaining').fill('로그아웃 때 버릴 합성 초안');
+    const loggedOut=pb.waitForResponse(r=>new URL(r.url()).pathname==='/api/auth/logout' && r.request().method()==='POST');
     await pb.getByRole('button',{name:'로그아웃',exact:true}).click();
+    assert.equal((await loggedOut).status(),200);
     await pb.goto(`${BASE}/?handoff=${item.id}`);
     await pb.locator('#auth-username').waitFor();
     await api(b,`/api/handoffs/${item.id}`,undefined,401);

@@ -75,7 +75,7 @@ def task_data_block(source, required_sentences, resolution, language="en"):
     return f"{copy['task_heading']}\n{copy['task_instruction']}\n" + json.dumps(data, ensure_ascii=False, indent=2)
 
 
-def prepare_summary_contract(body):
+def prepare_summary_contract(body, *, source_candidates=None):
     if not isinstance(body, dict):
         raise ValueError("요약 조건 요청은 객체여야 합니다.")
     domain_key = body.get("domainKey")
@@ -86,7 +86,7 @@ def prepare_summary_contract(body):
     if not isinstance(source, str) or not source.strip() or len(source) > MAX_SOURCE:
         raise ValueError("원문은 1~12,000자로 입력해 주세요. 넘친 내용을 자동으로 자르지 않습니다.")
     source = source.strip()
-    available = source_sentences(source)
+    available = source_sentences(source) if source_candidates is None else source_candidates
     selected = body.get("requiredSentences", [])
     if not isinstance(selected, list) or len(selected) > MAX_REQUIRED or any(not isinstance(s, str) for s in selected):
         raise ValueError("고른 원문 문장은 최대 8개여야 합니다.")
